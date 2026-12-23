@@ -97,6 +97,8 @@ if (fs.existsSync(webIndexHtml)) {
         // Vite puts content-hashed files in /assets, so they can be cached for good.
         if (filePath.includes(`${path.sep}assets${path.sep}`)) {
           res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
+        } else if (filePath.includes(`${path.sep}menu-dishes${path.sep}`)) {
+          res.setHeader("Cache-Control", "public, max-age=604800");
         }
       },
     }),
