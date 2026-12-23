@@ -94,14 +94,14 @@ const ui: Record<Locale, Record<string, string>> = {
     heroReservationQuestion: 'Wanna reserve a table?',
     viewMenu: 'View the menu', reservationsPhone: 'Reservations by phone', addOrder: 'Add to order',
     menuGalleryTitle: 'Made to be seen.', menuGalleryText: 'A few plates from our Italian kitchen. Keep scrolling — there is more to come.', pauseGallery: 'Pause gallery', playGallery: 'Play gallery',
-    allCategories: 'All', showMore: 'Show more', showLess: 'Show less', yourCart: 'Your Cart',
+    allCategories: 'All', yourCart: 'Your Cart',
     cartEyebrow: 'Your table, to go', cartTitle: 'Your order', closeCart: 'Close cart',
     emptyTitle: 'Nothing on the table yet.', emptyText: 'Add a signature, a little something to share, and we will get it moving.',
     browseMenu: 'Browse the menu', itemsDelivery: 'items · for pickup or delivery', estimatedSubtotal: 'Estimated subtotal',
     whatsappOrder: 'Order via WhatsApp', preferCall: 'Prefer to call?', kitchen: 'From the Bianco kitchen',
     closeDetails: 'Close product details', reservationText: 'Call with your party size and preferred time to check availability and confirm your reservation with our team.',
     call: 'Call', openDaily: 'Open daily · 12 PM — 2 AM',
-    chooseYour: 'Made for', damage: 'long evenings.', menuIntro: 'A few favourites from the Bianco table. Find your dish, then add it to your order.',
+    chooseYour: 'Made for', damage: 'long evenings.', menuIntro: 'The full Bianco menu. Find your dish, then add it to your order.',
     emptyNow: 'Empty for now.', emptySummary: 'Add a plate and we’ll keep your order here while you browse.',
     more: 'more', subtotal: 'Subtotal', reviewCheckout: 'Review & checkout', secureWhatsapp: 'Checkout securely via WhatsApp',
     prices: 'Prices in Saudi Riyal · pickup or delivery', fullBag: 'Open full bag',
@@ -147,14 +147,14 @@ const ui: Record<Locale, Record<string, string>> = {
     heroReservationQuestion: 'هل ترغب في حجز طاولة؟',
     viewMenu: 'شاهد القائمة', reservationsPhone: 'الحجز عبر الهاتف', addOrder: 'أضف إلى الطلب',
     menuGalleryTitle: 'أطباق تستحق أن تُرى.', menuGalleryText: 'مختارات من مطبخنا الإيطالي. واصل التمرير — هناك المزيد.', pauseGallery: 'إيقاف معرض الأطباق', playGallery: 'تشغيل معرض الأطباق',
-    allCategories: 'الكل', showMore: 'عرض المزيد', showLess: 'عرض أقل', yourCart: 'سلتك',
+    allCategories: 'الكل', yourCart: 'سلتك',
     cartEyebrow: 'مائدتك، أينما كنت', cartTitle: 'طلبك', closeCart: 'إغلاق السلة',
     emptyTitle: 'مائدتك فارغة حتى الآن.', emptyText: 'أضف طبقاً مميزاً أو شيئاً للمشاركة وسنتولى الباقي.',
     browseMenu: 'تصفح القائمة', itemsDelivery: 'عناصر · للاستلام أو التوصيل', estimatedSubtotal: 'المجموع التقديري',
     whatsappOrder: 'اطلب عبر واتساب', preferCall: 'تفضل الاتصال؟', kitchen: 'من مطبخ بيانكو',
     closeDetails: 'إغلاق تفاصيل الطبق', reservationText: 'اتصل بنا مع عدد الضيوف والوقت المفضل للتحقق من التوفر وتأكيد حجزك مع فريقنا.',
     call: 'اتصل', openDaily: 'مفتوح يومياً · 12 ظهراً — 2 صباحاً',
-    chooseYour: 'نكهاتٌ تُحكى', damage: 'على مهل.', menuIntro: 'أطباق مختارة من مائدة بيانكو. اختر طبقك وأضفه إلى طلبك.',
+    chooseYour: 'نكهاتٌ تُحكى', damage: 'على مهل.', menuIntro: 'قائمة بيانكو كاملة. اختر طبقك وأضفه إلى طلبك.',
     emptyNow: 'فارغة الآن.', emptySummary: 'أضف طبقاً وسنحتفظ بطلبك هنا أثناء التصفح.',
     more: 'إضافية', subtotal: 'المجموع', reviewCheckout: 'راجع وأكمل الطلب', secureWhatsapp: 'إتمام الطلب بأمان عبر واتساب',
     prices: 'الأسعار بالريال السعودي · استلام أو توصيل', fullBag: 'افتح السلة كاملة',
@@ -247,13 +247,13 @@ function ProductCard({
           <img src={product.image} alt={text.name} loading="lazy" style={{ objectPosition: product.imagePosition }} className={`h-full w-full transition duration-700 group-hover:scale-105 ${isCutoutPhoto ? 'object-contain p-4 drop-shadow-[0_16px_18px_rgba(59,27,19,.18)]' : 'object-cover'}`} />
         ) : (
           <div className="menu-card-placeholder h-full w-full px-6 py-5" aria-hidden="true">
-            <span className="font-mono-ui text-[9px] uppercase tracking-[.22em] text-[#765044]">Bianco / Madinah</span>
+            <span className="font-mono-ui text-[11px] uppercase tracking-[.22em] text-[#765044]">Bianco / Madinah</span>
             <span className="mt-10 block max-w-[11rem] font-display text-[2.15rem] leading-[.85] text-[#491d17]">{text.name}</span>
           </div>
         )}
         {!isCutoutPhoto && <div className={`absolute inset-0 ${isDishPhoto ? 'bg-[linear-gradient(180deg,rgba(15,14,13,0),rgba(15,14,13,.68))]' : 'bg-[linear-gradient(180deg,rgba(255,247,229,0),rgba(66,28,20,.08))]'}`} />}
-        <span className={`absolute start-4 top-4 border px-2.5 py-1 font-mono-ui text-[9px] uppercase tracking-[.16em] backdrop-blur-sm ${isDishPhoto && !isCutoutPhoto ? 'border-[#f7dfb2]/60 bg-[#241310]/70 text-[#f7dfb2]' : 'border-[#6c3b2d]/25 bg-[#fff3de]/85 text-[#6c3b2d]'}`}>{text.category}</span>
-        {isDishPhoto && <span className={`absolute bottom-4 start-4 font-mono-ui text-[9px] uppercase tracking-[.15em] ${isCutoutPhoto ? 'text-[#765b4e]' : 'text-[#fff2df]/80'}`}>{text.note}</span>}
+        <span className={`absolute start-4 top-4 border px-2.5 py-1 font-mono-ui text-[11px] uppercase tracking-[.16em] backdrop-blur-sm ${isDishPhoto && !isCutoutPhoto ? 'border-[#f7dfb2]/60 bg-[#241310]/70 text-[#f7dfb2]' : 'border-[#6c3b2d]/25 bg-[#fff3de]/85 text-[#6c3b2d]'}`}>{text.category}</span>
+        {isDishPhoto && <span className={`absolute bottom-4 start-4 font-mono-ui text-[11px] uppercase tracking-[.15em] ${isCutoutPhoto ? 'text-[#765b4e]' : 'text-[#fff2df]/80'}`}>{text.note}</span>}
         <span className={`absolute bottom-4 end-4 flex h-8 w-8 translate-y-2 items-center justify-center rounded-full border opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100 ${isDishPhoto && !isCutoutPhoto ? 'border-white/40 bg-[#fbf1df] text-[#271510]' : 'border-[#6c3b2d]/25 bg-[#fff3de] text-[#491d17]'}`}><ArrowUpRight size={13} /></span>
       </button>
       <div className="flex flex-1 flex-col justify-between p-5 md:p-5">
@@ -299,7 +299,7 @@ function MenuHighlights({ locale, t }: { locale: Locale; t: Translate }) {
                   <div className="absolute inset-0 bg-gradient-to-t from-[#210604]/85 via-transparent to-transparent" />
                 </div>
                 <figcaption className="absolute inset-x-0 bottom-0 p-4 text-[#fff2df]">
-                  <p className="font-mono-ui text-[8px] uppercase tracking-[.17em] text-[#f2b46d]">{category}</p>
+                  <p className="font-mono-ui text-[11px] uppercase tracking-[.17em] text-[#f2b46d]">{category}</p>
                   <p className="mt-1 font-display text-[1.65rem] leading-none">{dishName}</p>
                 </figcaption>
               </figure>
@@ -339,7 +339,7 @@ function CartDrawer({
       <motion.div key="cart-overlay" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[60] bg-[#080706]/75 backdrop-blur-[3px]" onClick={onClose} data-testid="overlay-cart" />
       <motion.aside key="cart-panel" initial={{ x: drawerX }} animate={{ x: 0 }} exit={{ x: drawerX }} transition={{ type: 'spring', damping: 30, stiffness: 260 }} onClick={(event) => event.stopPropagation()} data-testid="panel-cart" className={`fixed inset-y-0 z-[70] flex w-full max-w-[475px] flex-col bg-[#1a1210] text-[#f5eee2] shadow-2xl ${locale === 'ar' ? 'left-0 border-r border-white/[.13]' : 'right-0 border-l border-white/[.13]'}`}>
         <div className="flex items-center justify-between border-b border-white/[.12] px-5 py-5 md:px-7">
-          <div><p className="font-mono-ui text-[9px] uppercase tracking-[.22em] text-[#f2b46d]">{t('cartEyebrow')}</p><h2 data-testid="text-cart-heading" className="mt-1 font-display text-4xl leading-none">{t('cartTitle')}</h2></div>
+          <div><p className="font-mono-ui text-[11px] uppercase tracking-[.22em] text-[#f2b46d]">{t('cartEyebrow')}</p><h2 data-testid="text-cart-heading" className="mt-1 font-display text-4xl leading-none">{t('cartTitle')}</h2></div>
           <button type="button" onClick={onClose} aria-label={t('closeCart')} data-testid="button-close-cart" className="focus-ring rounded-full border border-white/15 p-2.5 text-[#c4b7a9] transition hover:border-[#f2b46d] hover:text-[#f2b46d]"><X size={18} /></button>
         </div>
         <div className="flex-1 overflow-y-auto px-5 py-5 md:px-7">
@@ -391,7 +391,7 @@ function ProductDetailModal({ product, onClose, onAdd, locale, t }: { product: P
     <AnimatePresence>
       <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose} className="fixed inset-0 z-[80] flex items-center justify-center bg-[#080706]/80 p-4 backdrop-blur-sm" data-testid="modal-product-backdrop">
         <motion.div initial={{ opacity: 0, y: 22, scale: .98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 12, scale: .98 }} onClick={(event) => event.stopPropagation()} className="relative grid w-full max-w-[880px] overflow-hidden border border-white/[.14] bg-[#1a1816] md:grid-cols-[.9fr_1.1fr]" data-testid={`modal-product-${product.id}`}>
-          <div className={`relative min-h-[290px] md:min-h-[520px] ${isCutoutPhoto ? 'bg-[#f1e5d2]' : ''}`}>{isDishPhoto ? <img src={product.image} alt={text.name} className={`absolute inset-0 h-full w-full ${isCutoutPhoto ? 'object-contain p-8' : 'object-cover opacity-80'}`} style={{ objectPosition: product.imagePosition }} /> : <div className="menu-card-placeholder absolute inset-0 p-6"><span className="font-mono-ui text-[9px] uppercase tracking-[.22em] text-[#765044]">Bianco / in the room</span><span className="mt-10 block max-w-[12rem] font-display text-5xl leading-[.85] text-[#491d17]">{text.name}</span></div>}{!isCutoutPhoto && <div className="absolute inset-0 bg-gradient-to-t from-[#171513] via-transparent to-transparent" />}<span className={`absolute bottom-5 start-5 font-mono-ui text-[9px] uppercase tracking-[.18em] ${isCutoutPhoto ? 'text-[#6c3b2d]' : 'text-[#e8c78e]'}`}>{text.category} · {text.note}</span></div>
+          <div className={`relative min-h-[290px] md:min-h-[520px] ${isCutoutPhoto ? 'bg-[#f1e5d2]' : ''}`}>{isDishPhoto ? <img src={product.image} alt={text.name} className={`absolute inset-0 h-full w-full ${isCutoutPhoto ? 'object-contain p-8' : 'object-cover opacity-80'}`} style={{ objectPosition: product.imagePosition }} /> : <div className="menu-card-placeholder absolute inset-0 p-6"><span className="font-mono-ui text-[11px] uppercase tracking-[.22em] text-[#765044]">Bianco / in the room</span><span className="mt-10 block max-w-[12rem] font-display text-5xl leading-[.85] text-[#491d17]">{text.name}</span></div>}{!isCutoutPhoto && <div className="absolute inset-0 bg-gradient-to-t from-[#171513] via-transparent to-transparent" />}<span className={`absolute bottom-5 start-5 font-mono-ui text-[11px] uppercase tracking-[.18em] ${isCutoutPhoto ? 'text-[#6c3b2d]' : 'text-[#e8c78e]'}`}>{text.category} · {text.note}</span></div>
           <div className="flex flex-col justify-between p-6 md:p-10"><button type="button" onClick={onClose} aria-label={t('closeDetails')} data-testid="button-close-product-modal" className="absolute end-4 top-4 rounded-full border border-white/15 p-2 text-[#c6bdb2] transition hover:border-[#e8c78e] hover:text-[#e8c78e]"><X size={17} /></button><div><p className="font-mono-ui text-[10px] uppercase tracking-[.22em] text-[#e8c78e]">{t('kitchen')}</p><h2 data-testid={`text-modal-name-${product.id}`} className="mt-5 max-w-[380px] font-display text-6xl leading-[.88] tracking-[-.03em] text-[#efe8dc]">{text.name}</h2><p data-testid={`text-modal-description-${product.id}`} className="mt-7 max-w-[390px] text-base leading-relaxed text-[#b8afa5]">{text.description}</p></div><div className="mt-12"><p data-testid={`text-modal-price-${product.id}`} className="font-mono-ui text-xs text-[#e8c78e]">{formatPrice(product.price, locale)}</p><button type="button" onClick={() => { onAdd(product); onClose(); }} data-testid={`button-modal-add-${product.id}`} className="mt-5 flex w-full items-center justify-between bg-[#e8c78e] px-5 py-4 text-[11px] font-semibold uppercase tracking-[.16em] text-[#171513] transition hover:bg-[#f0d7a9]"><span>{t('addOrder')}</span><Plus size={16} /></button></div></div>
         </motion.div>
       </motion.div>
@@ -443,7 +443,7 @@ function ApiMenuHighlights({
           </div>
           <div className="flex max-w-[420px] items-center justify-between gap-4 md:justify-end">
             <p className="min-w-0 max-w-[330px] text-sm leading-relaxed text-[#f4c6ae]">{t('menuGalleryText')}</p>
-            <button type="button" onClick={() => setIsPaused((paused) => !paused)} aria-controls="menu-highlights-track" aria-label={isPaused ? t('playGallery') : t('pauseGallery')} className="focus-ring shrink-0 border border-[#e8bd82]/50 px-3 py-2 font-mono-ui text-[8px] uppercase tracking-[.16em] text-[#e8bd82] transition hover:bg-[#e8bd82] hover:text-[#351e19]">
+            <button type="button" onClick={() => setIsPaused((paused) => !paused)} aria-controls="menu-highlights-track" aria-label={isPaused ? t('playGallery') : t('pauseGallery')} className="focus-ring shrink-0 border border-[#e8bd82]/50 px-3 py-2 font-mono-ui text-[11px] uppercase tracking-[.16em] text-[#e8bd82] transition hover:bg-[#e8bd82] hover:text-[#351e19]">
               {isPaused ? t('playGallery') : t('pauseGallery')}
             </button>
           </div>
@@ -460,7 +460,7 @@ function ApiMenuHighlights({
                 {image ? <img src={image} alt={itemName(item, locale)} loading="lazy" className={`absolute inset-0 h-full w-full transition duration-700 group-hover:scale-105 ${isCutoutPhoto ? 'object-contain p-5 drop-shadow-[0_14px_18px_rgba(59,27,19,.18)]' : 'object-cover opacity-65 group-hover:opacity-85'}`} /> : <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_25%,rgba(232,189,130,.22),transparent_35%),linear-gradient(135deg,#681b16,#2d0808)]" aria-hidden="true" />}
                 {!isCutoutPhoto && <div className="absolute inset-0 bg-gradient-to-t from-[#210604] via-[#210604]/20 to-transparent" />}
                 <div className={`relative flex h-full flex-col justify-between p-5 ${isCutoutPhoto ? 'text-[#3a211b]' : 'text-[#fff2df]'}`}>
-                  <span className={`font-mono-ui text-[9px] uppercase tracking-[.18em] ${isCutoutPhoto ? 'text-[#9b4f2b]' : 'text-[#e8bd82]'}`}>{locale === 'ar' ? category.titleAr : category.titleEn}</span>
+                  <span className={`font-mono-ui text-[11px] uppercase tracking-[.18em] ${isCutoutPhoto ? 'text-[#9b4f2b]' : 'text-[#e8bd82]'}`}>{locale === 'ar' ? category.titleAr : category.titleEn}</span>
                   <span><span className="block font-display text-[2rem] leading-none">{itemName(item, locale)}</span><span className={`mt-2 block font-mono-ui text-[10px] ${isCutoutPhoto ? 'text-[#765b4e]' : 'text-[#f7d8be]'}`}>{formatPrice(item.price, locale)}</span></span>
                 </div>
               </button>
@@ -490,19 +490,19 @@ function ApiMenuItem({
   const image = menuImage(item.imagePath);
   const isCutoutPhoto = isMenuCutoutImage(image);
   return (
-    <motion.article layout initial={{ opacity: 0, y: 12 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-40px' }} data-testid={`card-menu-item-${item.id}`} className="group grid gap-4 border-b border-[#63372b]/16 py-5 sm:grid-cols-[112px_1fr_auto] sm:items-center sm:gap-5">
-      <button type="button" onClick={() => onDetails(item)} data-testid={`button-menu-details-${item.id}`} className={`focus-ring relative aspect-square overflow-hidden text-start ${isCutoutPhoto ? 'bg-transparent' : 'bg-[#ead7bd]'}`}>
-        {image ? <img src={image} alt={itemName(item, locale)} loading="lazy" className={`h-full w-full transition duration-700 group-hover:scale-105 ${isCutoutPhoto ? 'object-contain p-1.5 drop-shadow-[0_8px_10px_rgba(59,27,19,.16)]' : 'object-cover'}`} /> : <div className="menu-image-empty h-full w-full p-3" aria-hidden="true"><span className="font-mono-ui text-[8px] uppercase tracking-[.18em] text-[#814331]">Bianco</span><span className="mt-4 block font-display text-xl leading-none text-[#612c21]">{itemName(item, locale)}</span></div>}
+    <motion.article layout initial={{ opacity: 0, y: 12 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-40px' }} data-testid={`card-menu-item-${item.id}`} className="group grid grid-cols-[104px_minmax(0,1fr)] gap-x-4 gap-y-3 border-b border-[#63372b]/16 py-5 sm:grid-cols-[112px_minmax(0,1fr)_auto] sm:items-center sm:gap-5">
+      <button type="button" onClick={() => onDetails(item)} data-testid={`button-menu-details-${item.id}`} className={`focus-ring relative aspect-square self-start overflow-hidden text-start ${isCutoutPhoto ? 'bg-transparent' : 'bg-[#ead7bd]'}`}>
+        {image ? <img src={image} alt={itemName(item, locale)} loading="lazy" className={`h-full w-full transition duration-700 group-hover:scale-105 ${isCutoutPhoto ? 'object-contain p-1.5 drop-shadow-[0_8px_10px_rgba(59,27,19,.16)]' : 'object-cover'}`} /> : <div className="menu-image-empty h-full w-full p-3" aria-hidden="true"><span className="font-mono-ui text-[11px] uppercase tracking-[.18em] text-[#814331]">Bianco</span><span className="mt-4 block font-display text-xl leading-none text-[#612c21]">{itemName(item, locale)}</span></div>}
       </button>
       <button type="button" onClick={() => onDetails(item)} data-testid={`button-menu-copy-${item.id}`} className="focus-ring text-start">
-        <p className="font-mono-ui text-[8px] uppercase tracking-[.16em] text-[#9b4f2b]">{locale === 'ar' ? category.titleAr : category.titleEn}{item.featured ? ` · ${t('featured')}` : ''}</p>
+        <p className="font-mono-ui text-[11px] uppercase tracking-[.16em] text-[#9b4f2b]">{locale === 'ar' ? category.titleAr : category.titleEn}{item.featured ? ` · ${t('featured')}` : ''}</p>
         <h3 className="mt-2 font-display text-[1.8rem] leading-[.9] tracking-[-.025em] text-[#351e19]">{itemName(item, locale)}</h3>
         <p className="mt-2 max-w-[35rem] text-[13px] leading-[1.45] text-[#67473c]">{itemDescription(item, locale)}</p>
-        {item.calories !== null && <p className="mt-2 font-mono-ui text-[9px] uppercase tracking-[.1em] text-[#9b7869]">{item.calories} kcal</p>}
+        {item.calories !== null && <p className="mt-2 font-mono-ui text-[11px] uppercase tracking-[.1em] text-[#7d5a4b]">{item.calories} kcal</p>}
       </button>
-      <div className="flex items-center justify-between gap-4 sm:flex-col sm:items-end">
-        <span className="font-mono-ui text-[11px] text-[#8c4028]">{formatPrice(item.price, locale)}</span>
-        <button type="button" onClick={() => onAdd(item)} data-testid={`button-menu-add-${item.id}`} className="focus-ring flex items-center gap-2 border border-[#8d4a32]/35 px-3 py-2 font-mono-ui text-[9px] font-bold uppercase tracking-[.12em] text-[#612c21] transition hover:border-[#612c21] hover:bg-[#612c21] hover:text-[#f8ead6]"><Plus size={13} /> {t('addOrder')}</button>
+      <div className="col-start-2 flex items-center justify-between gap-3 sm:col-start-auto sm:flex-col sm:items-end">
+        <span className="whitespace-nowrap font-mono-ui text-[13px] text-[#8c4028]">{formatPrice(item.price, locale)}</span>
+        <button type="button" onClick={() => onAdd(item)} data-testid={`button-menu-add-${item.id}`} className="focus-ring flex min-h-11 items-center gap-2 border border-[#8d4a32]/35 px-3 py-2 font-mono-ui text-[11px] font-bold uppercase tracking-[.12em] text-[#612c21] transition hover:border-[#612c21] hover:bg-[#612c21] hover:text-[#f8ead6]"><Plus size={13} /> {t('addOrder')}</button>
       </div>
     </motion.article>
   );
@@ -515,7 +515,7 @@ function ApiMenuDetailModal({ item, category, onClose, onAdd, locale, t }: { ite
     <AnimatePresence>
       <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose} className="fixed inset-0 z-[80] flex items-center justify-center bg-[#080706]/80 p-4 backdrop-blur-sm" data-testid="modal-menu-backdrop">
         <motion.div initial={{ opacity: 0, y: 22, scale: .98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 12, scale: .98 }} onClick={(event) => event.stopPropagation()} className="relative grid max-h-[90vh] w-full max-w-[860px] overflow-y-auto border border-white/[.14] bg-[#1a1816] md:grid-cols-[.9fr_1.1fr]" data-testid={`modal-menu-item-${item.id}`}>
-          <div className={`relative min-h-[270px] md:min-h-[480px] ${isCutoutPhoto ? 'bg-[#f1e5d2]' : ''}`}>{image ? <img src={image} alt={itemName(item, locale)} className={`absolute inset-0 h-full w-full ${isCutoutPhoto ? 'object-contain p-8' : 'object-cover opacity-80'}`} /> : <div className="menu-image-empty absolute inset-0 p-6"><span className="font-mono-ui text-[9px] uppercase tracking-[.22em] text-[#765044]">Bianco / {locale === 'ar' ? 'من المطبخ' : 'from the kitchen'}</span><span className="mt-10 block max-w-[12rem] font-display text-5xl leading-[.85] text-[#491d17]">{itemName(item, locale)}</span></div>}{!isCutoutPhoto && <div className="absolute inset-0 bg-gradient-to-t from-[#171513] via-transparent to-transparent" />}</div>
+          <div className={`relative min-h-[270px] md:min-h-[480px] ${isCutoutPhoto ? 'bg-[#f1e5d2]' : ''}`}>{image ? <img src={image} alt={itemName(item, locale)} className={`absolute inset-0 h-full w-full ${isCutoutPhoto ? 'object-contain p-8' : 'object-cover opacity-80'}`} /> : <div className="menu-image-empty absolute inset-0 p-6"><span className="font-mono-ui text-[11px] uppercase tracking-[.22em] text-[#765044]">Bianco / {locale === 'ar' ? 'من المطبخ' : 'from the kitchen'}</span><span className="mt-10 block max-w-[12rem] font-display text-5xl leading-[.85] text-[#491d17]">{itemName(item, locale)}</span></div>}{!isCutoutPhoto && <div className="absolute inset-0 bg-gradient-to-t from-[#171513] via-transparent to-transparent" />}</div>
           <div className="flex flex-col justify-between p-6 md:p-10"><button type="button" onClick={onClose} aria-label={t('closeDetails')} data-testid="button-close-menu-modal" className="absolute end-4 top-4 rounded-full border border-white/15 p-2 text-[#c6bdb2] transition hover:border-[#e8c78e] hover:text-[#e8c78e]"><X size={17} /></button><div><p className="font-mono-ui text-[10px] uppercase tracking-[.22em] text-[#e8c78e]">{category ? (locale === 'ar' ? category.titleAr : category.titleEn) : t('kitchen')}</p><h2 className="mt-5 max-w-[380px] font-display text-6xl leading-[.88] tracking-[-.03em] text-[#efe8dc]">{itemName(item, locale)}</h2><p className="mt-7 max-w-[390px] text-base leading-relaxed text-[#b8afa5]">{itemDescription(item, locale)}</p>{item.calories !== null && <p className="mt-4 font-mono-ui text-[10px] uppercase tracking-[.14em] text-[#9c8f84]">{item.calories} kcal</p>}</div><div className="mt-12"><p className="font-mono-ui text-xs text-[#e8c78e]">{formatPrice(item.price, locale)}</p><button type="button" onClick={() => { onAdd(item); onClose(); }} data-testid={`button-modal-menu-add-${item.id}`} className="mt-5 flex w-full items-center justify-between bg-[#e8c78e] px-5 py-4 text-[11px] font-semibold uppercase tracking-[.16em] text-[#171513] transition hover:bg-[#f0d7a9]"><span>{t('addOrder')}</span><Plus size={16} /></button></div></div>
         </motion.div>
       </motion.div>
@@ -535,12 +535,12 @@ function ApiBasketTray({ cart, locale, t, trayOpen, onToggle, onUpdate, mutation
   return (
     <div className="fixed inset-x-3 bottom-3 z-40 lg:inset-x-auto lg:bottom-5 lg:start-1/2 lg:w-[min(680px,calc(100vw-80px))] lg:-translate-x-1/2" data-testid="menu-tray">
       {trayOpen && <div className="tray-panel mb-3 max-h-[58vh] overflow-y-auto border border-[#c98b5d]/40 bg-[#2a1714] p-4 text-left shadow-[0_18px_60px_rgba(38,14,10,.32)] sm:p-5" dir={locale === 'ar' ? 'rtl' : 'ltr'} data-testid="tray-panel">
-        <div className="mb-2 flex items-center justify-between border-b border-[#edc9aa]/15 pb-3"><div><p className="font-mono-ui text-[9px] uppercase tracking-[.2em] text-[#dba16f]">{t('cartEyebrow')}</p><p className="mt-1 font-display text-2xl text-[#f3dfca]">{t('cartTitle')} <span className="font-mono-ui text-[10px] text-[#a98575]">· {cartCount}</span></p></div><button type="button" aria-label={t('trayClose')} onClick={onToggle} data-testid="button-tray-close" className="focus-ring text-[#dba16f]"><ChevronDown size={17} /></button></div>
+        <div className="mb-2 flex items-center justify-between border-b border-[#edc9aa]/15 pb-3"><div><p className="font-mono-ui text-[11px] uppercase tracking-[.2em] text-[#dba16f]">{t('cartEyebrow')}</p><p className="mt-1 font-display text-2xl text-[#f3dfca]">{t('cartTitle')} <span className="font-mono-ui text-[10px] text-[#a98575]">· {cartCount}</span></p></div><button type="button" aria-label={t('trayClose')} onClick={onToggle} data-testid="button-tray-close" className="focus-ring text-[#dba16f]"><ChevronDown size={17} /></button></div>
         {mutationError && <p role="alert" data-testid="status-cart-mutation-error" className="border border-[#e8bd82]/30 bg-[#491511] px-3 py-2 text-xs text-[#f5d3b5]">{t('cartUpdateError')}</p>}
-        {cartError ? <div role="alert" data-testid="status-cart-error" className="py-8 text-center"><ShoppingBag className="mx-auto mb-3 text-[#dba16f]" size={24} /><p className="font-display text-2xl text-[#f3dfca]">{t('cartError')}</p></div> : !cart ? <div className="space-y-3 py-6"><div className="menu-skeleton h-14" /><div className="menu-skeleton h-14" /></div> : cart.items.length ? cart.items.map(({ item, quantity }) => <div key={item.id} className="flex items-center gap-3 border-b border-[#edc9aa]/10 py-3"><div className="h-12 w-12 shrink-0 overflow-hidden bg-[#5b2921]">{menuImage(item.imagePath) ? <img src={menuImage(item.imagePath)!} alt="" className="h-full w-full object-cover opacity-90" /> : <span className="block p-2 font-display text-xs text-[#f3dfca]">{itemName(item, locale)}</span>}</div><div className="min-w-0 flex-1"><div className="flex items-center justify-between gap-3"><p className="truncate font-display text-xl text-[#f3dfca]">{itemName(item, locale)}</p><span className="font-mono-ui text-[10px] text-[#e2aa79]">{formatPrice(item.price * quantity, locale)}</span></div><div className="mt-2 flex items-center gap-2"><button type="button" aria-label={`${t('decrease')} ${itemName(item, locale)}`} onClick={() => onUpdate(item.id, -1)} data-testid={`button-tray-decrease-${item.id}`} className="focus-ring border border-[#edc9aa]/25 p-1.5 text-[#dba16f]"><Minus size={11} /></button><span className="w-5 text-center font-mono-ui text-[10px] text-[#f3dfca]" data-testid={`text-tray-quantity-${item.id}`}>{quantity}</span><button type="button" aria-label={`${t('increase')} ${itemName(item, locale)}`} onClick={() => onUpdate(item.id, 1)} data-testid={`button-tray-increase-${item.id}`} className="focus-ring border border-[#edc9aa]/25 p-1.5 text-[#dba16f]"><Plus size={11} /></button></div></div></div>) : <div data-testid="empty-cart" className="py-8 text-center"><ShoppingBag className="mx-auto mb-3 text-[#dba16f]" size={24} /><p className="font-display text-2xl text-[#f3dfca]">{t('emptyNow')}</p><p className="mt-2 text-sm text-[#c39b83]">{t('emptySummary')}</p></div>}
-        {cartCount > 0 && <><div className="flex items-center justify-between border-t border-[#edc9aa]/15 pt-4 text-[#f3dfca]"><span className="font-mono-ui text-[9px] uppercase tracking-[.12em] text-[#c39b83]">{t('subtotal')}</span><span className="font-display text-2xl">{formatPrice(subtotal, locale)}</span></div><a href="/order" onClick={() => trackEvent('checkout_started', { method: 'website', item_count: cartCount, subtotal })} className="focus-ring mt-4 flex items-center justify-between bg-[#5d1d18] px-4 py-3 font-mono-ui text-[9px] font-bold uppercase tracking-[.12em] text-[#f8e4cc] transition hover:bg-[#7a2b20]" data-testid="tray-checkout-link"><span>{t('checkout')}</span><ArrowUpRight size={13} /></a></>}
+        {cartError ? <div role="alert" data-testid="status-cart-error" className="py-8 text-center"><ShoppingBag className="mx-auto mb-3 text-[#dba16f]" size={24} /><p className="font-display text-2xl text-[#f3dfca]">{t('cartError')}</p></div> : !cart ? <div className="space-y-3 py-6"><div className="menu-skeleton h-14" /><div className="menu-skeleton h-14" /></div> : cart.items.length ? cart.items.map(({ item, quantity }) => <div key={item.id} className="flex items-center gap-3 border-b border-[#edc9aa]/10 py-3"><div className="h-12 w-12 shrink-0 overflow-hidden bg-[#5b2921]">{menuImage(item.imagePath) ? <img src={menuImage(item.imagePath)!} alt="" className="h-full w-full object-cover opacity-90" /> : <span className="block p-2 font-display text-xs text-[#f3dfca]">{itemName(item, locale)}</span>}</div><div className="min-w-0 flex-1"><div className="flex items-center justify-between gap-3"><p className="truncate font-display text-xl text-[#f3dfca]">{itemName(item, locale)}</p><span className="font-mono-ui text-[10px] text-[#e2aa79]">{formatPrice(item.price * quantity, locale)}</span></div><div className="mt-2 flex items-center gap-2"><button type="button" aria-label={`${t('decrease')} ${itemName(item, locale)}`} onClick={() => onUpdate(item.id, -1)} data-testid={`button-tray-decrease-${item.id}`} className="focus-ring border border-[#edc9aa]/25 p-2.5 text-[#dba16f]"><Minus size={14} /></button><span className="w-5 text-center font-mono-ui text-[10px] text-[#f3dfca]" data-testid={`text-tray-quantity-${item.id}`}>{quantity}</span><button type="button" aria-label={`${t('increase')} ${itemName(item, locale)}`} onClick={() => onUpdate(item.id, 1)} data-testid={`button-tray-increase-${item.id}`} className="focus-ring border border-[#edc9aa]/25 p-2.5 text-[#dba16f]"><Plus size={14} /></button></div></div></div>) : <div data-testid="empty-cart" className="py-8 text-center"><ShoppingBag className="mx-auto mb-3 text-[#dba16f]" size={24} /><p className="font-display text-2xl text-[#f3dfca]">{t('emptyNow')}</p><p className="mt-2 text-sm text-[#c39b83]">{t('emptySummary')}</p></div>}
+        {cartCount > 0 && <><div className="flex items-center justify-between border-t border-[#edc9aa]/15 pt-4 text-[#f3dfca]"><span className="font-mono-ui text-[11px] uppercase tracking-[.12em] text-[#c39b83]">{t('subtotal')}</span><span className="font-display text-2xl">{formatPrice(subtotal, locale)}</span></div><a href="/order" onClick={() => trackEvent('checkout_started', { method: 'website', item_count: cartCount, subtotal })} className="focus-ring mt-4 flex items-center justify-between bg-[#5d1d18] px-4 py-3 font-mono-ui text-[11px] font-bold uppercase tracking-[.12em] text-[#f8e4cc] transition hover:bg-[#7a2b20]" data-testid="tray-checkout-link"><span>{t('checkout')}</span><ArrowUpRight size={13} /></a></>}
       </div>}
-      <div className="flex items-center gap-2 border border-[#dba16f]/70 bg-[#dba16f] p-2 ps-3 text-[#2a1411] shadow-[0_12px_40px_rgba(0,0,0,.3)]" dir={locale === 'ar' ? 'rtl' : 'ltr'}><ShoppingBag size={15} strokeWidth={1.7} /><div className="min-w-0 flex-1"><p className="font-mono-ui text-[8px] font-bold uppercase tracking-[.14em]">{cartCount ? `${cartCount} · ${t('cartTitle')}` : t('tableOpen')}</p>{cartCount > 0 && <p className="font-mono-ui text-[8px] text-[#663528]">{t('estimatedSubtotal')} · {formatPrice(subtotal, locale)}</p>}</div><button type="button" onClick={onToggle} data-testid="button-open-tray" aria-expanded={trayOpen} className="focus-ring flex items-center gap-1 border border-[#5c281d]/35 px-2.5 py-2 font-mono-ui text-[8px] uppercase tracking-[.12em]">{trayOpen ? t('trayClose') : t('trayOpen')} <ChevronDown size={12} className={trayOpen ? '' : 'rotate-180'} /></button><a href={cartCount ? '/order' : undefined} onClick={() => cartCount && trackEvent('checkout_started', { method: 'website', item_count: cartCount, subtotal })} aria-disabled={!cartCount} data-testid="button-tray-checkout" className={`focus-ring flex items-center gap-1 bg-[#5d1d18] px-2.5 py-2 font-mono-ui text-[8px] font-bold uppercase tracking-[.08em] text-[#f8e4cc] transition hover:bg-[#7a2b20] ${cartCount ? '' : 'pointer-events-none opacity-35'}`}><span>{t('checkout')}</span><ArrowUpRight size={12} /></a></div>
+      <div className="flex items-center gap-2 border border-[#dba16f]/70 bg-[#dba16f] p-2 ps-3 text-[#2a1411] shadow-[0_12px_40px_rgba(0,0,0,.3)]" dir={locale === 'ar' ? 'rtl' : 'ltr'}><ShoppingBag size={15} strokeWidth={1.7} /><div className="min-w-0 flex-1"><p className="font-mono-ui text-[11px] font-bold uppercase sm:tracking-[.14em]">{cartCount ? `${cartCount} · ${t('cartTitle')}` : t('tableOpen')}</p>{cartCount > 0 && <p className="font-mono-ui text-[11px] text-[#663528]"><span className="hidden sm:inline">{t('estimatedSubtotal')} · </span>{formatPrice(subtotal, locale)}</p>}</div><button type="button" onClick={onToggle} data-testid="button-open-tray" aria-expanded={trayOpen} className="focus-ring flex items-center gap-1 border border-[#5c281d]/35 px-2.5 py-2 font-mono-ui text-[11px] uppercase tracking-[.12em]">{trayOpen ? t('trayClose') : t('trayOpen')} <ChevronDown size={12} className={trayOpen ? '' : 'rotate-180'} /></button><a href={cartCount ? '/order' : undefined} onClick={() => cartCount && trackEvent('checkout_started', { method: 'website', item_count: cartCount, subtotal })} aria-disabled={!cartCount} data-testid="button-tray-checkout" className={`focus-ring flex items-center gap-1 bg-[#5d1d18] px-2.5 py-2 font-mono-ui text-[11px] font-bold uppercase tracking-[.08em] text-[#f8e4cc] transition hover:bg-[#7a2b20] ${cartCount ? '' : 'pointer-events-none opacity-35'}`}><span>{t('checkout')}</span><ArrowUpRight size={12} /></a></div>
     </div>
   );
 }
@@ -553,7 +553,7 @@ function ReservationSection({ t, locale }: { t: Translate; locale: Locale }) {
   const minimumTables = Math.max(1, Math.ceil((guestCountValue || 1) / 4));
   const minDate = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
   const fields = 'reservation-field focus-ring w-full rounded-none border border-[#6b382c]/25 bg-[#fffaf1] px-3.5 py-3 text-[14px] text-[#351e19] placeholder:text-[#92796a]';
-  const label = 'mb-2 block font-mono-ui text-[9px] font-bold uppercase tracking-[.14em] text-[#795143]';
+  const label = 'mb-2 block font-mono-ui text-[11px] font-bold uppercase tracking-[.14em] text-[#795143]';
 
   return (
     <section id="reserve" dir={isArabic ? 'rtl' : 'ltr'} aria-labelledby="reservation-heading" className="reservation-section scroll-mt-20 bg-[#f1e5d2] px-5 py-16 text-[#351e19] md:px-10 md:py-24" data-testid="section-reservation">
@@ -566,12 +566,12 @@ function ReservationSection({ t, locale }: { t: Translate; locale: Locale }) {
               <p className="mt-6 max-w-[360px] text-sm leading-relaxed text-[#f5eee2]/75">{t('reservationIntro')}</p>
             </div>
             <div className="relative z-[1] mt-10 border-t border-white/15 pt-5">
-              <p className="font-mono-ui text-[9px] uppercase tracking-[.13em] text-[#f2b46d]">{t('reservationUnavailable')}</p>
+              <p className="font-mono-ui text-[11px] uppercase tracking-[.13em] text-[#f2b46d]">{t('reservationUnavailable')}</p>
               <p className="mt-2 max-w-sm text-xs leading-relaxed text-white/65">{t('reservationUnavailableText')}</p>
               <a href={`tel:${phoneNumber.replace(/\s/g, '')}`} onClick={() => trackEvent('reservation_call_intent', { location: 'section' })} data-testid="link-reservation-call" className="focus-ring mt-5 flex min-h-12 items-center justify-between gap-3 border border-[#f2c486]/70 bg-[#f2c486] px-4 py-3 text-[10px] font-bold uppercase tracking-[.13em] text-[#3b1510] transition-colors hover:bg-[#fff2df]">
                 <span>{t('reservationPhoneCta')}</span><span dir="ltr" className="whitespace-nowrap">{phoneNumber}</span><Phone size={15} aria-hidden="true" />
               </a>
-              <p className="mt-3 font-mono-ui text-[8px] uppercase tracking-[.1em] text-white/50">{t('openDaily')}</p>
+              <p className="mt-3 font-mono-ui text-[11px] uppercase tracking-[.1em] text-white/50">{t('openDaily')}</p>
             </div>
           </aside>
           <div className="p-5 sm:p-8 md:p-10 lg:p-12">
@@ -686,7 +686,7 @@ function LoadingScreen({ progress }: { progress: number }) {
             <img src={loadingHandImage} alt="" width={947} height={864} className="loading-hand-active-image" draggable={false} />
           </div>
         </div>
-        <div className="mt-2 flex w-full max-w-[340px] items-center justify-between font-mono-ui text-[9px] uppercase tracking-[.3em] text-white/55">
+        <div className="mt-2 flex w-full max-w-[340px] items-center justify-between font-mono-ui text-[11px] uppercase tracking-[.3em] text-white/55">
           <span>Bianco</span>
           <span data-testid="text-loading-progress">{progress}%</span>
         </div>
@@ -717,7 +717,6 @@ function Home() {
   const [hasScrolled, setHasScrolled] = useState(() => window.scrollY > 12);
   const [trayOpen, setTrayOpen] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
-  const [allMenuExpanded, setAllMenuExpanded] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState<MenuItem | null>(null);
   const [menuEntered, setMenuEntered] = useState(false);
   const [cartId] = useState(readBiancoCartId);
@@ -731,7 +730,6 @@ function Home() {
   const activeCategory = selectedCategory === 'all' ? undefined : menuCategories.find((category) => category.id === selectedCategory);
   const isAllMenu = selectedCategory === 'all' || !activeCategory;
   const visibleItems = activeCategory ? orderedItems(activeCategory) : [];
-  const hiddenAllMenuItems = menuCategories.reduce((count, category) => count + Math.max(0, orderedItems(category).length - 1), 0);
 
   useEffect(() => {
     let progress = 0;
@@ -760,7 +758,6 @@ function Home() {
   useEffect(() => {
     if (menuCategories.length && selectedCategory !== 'all' && !menuCategories.some((category) => category.id === selectedCategory)) {
       setSelectedCategory('all');
-      setAllMenuExpanded(false);
     }
   }, [menuCategories, selectedCategory]);
 
@@ -915,17 +912,17 @@ function Home() {
             </motion.div>
             <motion.div variants={reveal} className="md:pb-1">
               <p className="max-w-[350px] text-[15px] leading-[1.55] text-[#67473c]">{t('menuIntro')}</p>
-              <p className="mt-4 font-mono-ui text-[9px] uppercase tracking-[.16em] text-[#9b7869]">{t('prices')}</p>
+              <p className="mt-4 font-mono-ui text-[11px] uppercase tracking-[.16em] text-[#7d5a4b]">{t('prices')}</p>
             </motion.div>
           </motion.div>
-          <div className="mt-8 grid gap-10 lg:grid-cols-[220px_1fr] lg:gap-14">
+          <div className="mt-8 grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-14">
             <div className="lg:sticky lg:top-24 lg:self-start">
               <nav className="menu-category-scroll flex gap-2 overflow-x-auto pb-2 lg:block lg:overflow-visible" role="tablist" aria-label={t('menu')}>
-                <button type="button" role="tab" onClick={() => { trackEvent('menu_category_selected', { category: 'all' }); setSelectedCategory('all'); setAllMenuExpanded(false); }} aria-selected={isAllMenu} data-testid="button-category-all" className={`focus-ring flex shrink-0 items-center border px-4 py-3 text-start font-mono-ui text-[9px] font-bold uppercase tracking-[.14em] transition lg:mb-2 lg:w-full ${isAllMenu ? 'border-[#612c21] bg-[#612c21] text-[#f8ead6]' : 'border-[#754333]/20 text-[#754333] hover:border-[#9b4f2b] hover:text-[#9b4f2b]'}`}>{t('allCategories')}</button>
+                <button type="button" role="tab" onClick={() => { trackEvent('menu_category_selected', { category: 'all' }); setSelectedCategory('all'); }} aria-selected={isAllMenu} data-testid="button-category-all" className={`focus-ring flex shrink-0 items-center border px-4 py-3 text-start font-mono-ui text-[11px] font-bold uppercase tracking-[.14em] transition lg:mb-2 lg:w-full ${isAllMenu ? 'border-[#612c21] bg-[#612c21] text-[#f8ead6]' : 'border-[#754333]/20 text-[#754333] hover:border-[#9b4f2b] hover:text-[#9b4f2b]'}`}>{t('allCategories')}</button>
                 {menuCategories.map((category) => {
                   const isActive = selectedCategory === category.id;
                   return (
-                    <button type="button" role="tab" key={category.id} onClick={() => { trackEvent('menu_category_selected', { category: category.id }); setSelectedCategory(category.id); setAllMenuExpanded(false); }} aria-selected={isActive} data-testid={`button-category-${category.id}`} className={`focus-ring flex shrink-0 items-center border px-4 py-3 text-start font-mono-ui text-[9px] font-bold uppercase tracking-[.14em] transition lg:mb-2 lg:w-full ${isActive ? 'border-[#612c21] bg-[#612c21] text-[#f8ead6]' : 'border-[#754333]/20 text-[#754333] hover:border-[#9b4f2b] hover:text-[#9b4f2b]'}`}>{locale === 'ar' ? category.titleAr : category.titleEn}</button>
+                    <button type="button" role="tab" key={category.id} onClick={() => { trackEvent('menu_category_selected', { category: category.id }); setSelectedCategory(category.id); }} aria-selected={isActive} data-testid={`button-category-${category.id}`} className={`focus-ring flex shrink-0 items-center border px-4 py-3 text-start font-mono-ui text-[11px] font-bold uppercase tracking-[.14em] transition lg:mb-2 lg:w-full ${isActive ? 'border-[#612c21] bg-[#612c21] text-[#f8ead6]' : 'border-[#754333]/20 text-[#754333] hover:border-[#9b4f2b] hover:text-[#9b4f2b]'}`}>{locale === 'ar' ? category.titleAr : category.titleEn}</button>
                   );
                 })}
               </nav>
@@ -935,15 +932,15 @@ function Home() {
                   onClick={() => { trackEvent('bag_opened', { item_count: cartCount }); setTrayOpen(true); }}
                   aria-label={t('openCart').replace('{count}', String(cartCount))}
                   data-testid="button-menu-your-cart"
-                  className="focus-ring fixed inset-x-5 bottom-5 z-30 mx-auto flex w-auto max-w-[420px] items-center justify-between gap-4 rounded-full border border-[#7a4a39]/35 bg-[#612c21] px-4 py-2.5 text-start text-[#f8ead6] shadow-lg transition hover:bg-[#74372a] lg:static lg:mt-4 lg:w-full lg:max-w-none"
+                  className="focus-ring mt-4 hidden w-full items-center justify-between gap-4 border border-[#7a4a39]/35 bg-[#612c21] px-4 py-2.5 text-start text-[#f8ead6] transition hover:bg-[#74372a] lg:flex"
                 >
                   <span className="flex min-w-0 items-center gap-3">
                     <span className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#f4e7d4] text-[#612c21]">
                       <ShoppingBag size={16} strokeWidth={1.7} />
-                      <span className="absolute -end-1 -top-1 min-w-4 rounded-full bg-[#f2b46d] px-1 text-center font-mono-ui text-[8px] font-bold text-[#351e19]">{cartCount}</span>
+                      <span className="absolute -end-1 -top-1 min-w-4 rounded-full bg-[#f2b46d] px-1 text-center font-mono-ui text-[11px] font-bold text-[#351e19]">{cartCount}</span>
                     </span>
                     <span className="min-w-0">
-                      <span className="block font-mono-ui text-[9px] font-bold uppercase tracking-[.15em]">{t('yourCart')}</span>
+                      <span className="block font-mono-ui text-[11px] font-bold uppercase tracking-[.15em]">{t('yourCart')}</span>
                       <span className="mt-1 block truncate text-[10px] text-[#f8ead6]/70">{cartCount ? formatPrice(subtotal, locale) : t('emptyNow')}</span>
                     </span>
                   </span>
@@ -956,34 +953,17 @@ function Home() {
                 <div>
                   {menuCategories.map((category) => {
                     const categoryItems = orderedItems(category);
-                    const shownItems = allMenuExpanded ? categoryItems : categoryItems.slice(0, 1);
                     return (
                       <section key={category.id} className="mb-8 last:mb-0">
                         <div className="flex items-end justify-between border-b border-[#63372b]/20 pb-3">
                           <h3 className="font-display text-3xl leading-none tracking-[-.04em] text-[#351e19]">{locale === 'ar' ? category.titleAr : category.titleEn}</h3>
                         </div>
                         <motion.div layout className="border-t border-[#63372b]/20">
-                          {shownItems.map((item) => <ApiMenuItem key={item.id} item={item} category={category} locale={locale} t={t} onAdd={addToCart} onDetails={setSelectedProduct} />)}
+                          {categoryItems.map((item) => <ApiMenuItem key={item.id} item={item} category={category} locale={locale} t={t} onAdd={addToCart} onDetails={setSelectedProduct} />)}
                         </motion.div>
                       </section>
                     );
                   })}
-                  {hiddenAllMenuItems > 0 && (
-                    <div className="flex justify-center border-t border-[#63372b]/20 py-6">
-                      <button type="button" onClick={() => {
-                        const wasExpanded = allMenuExpanded;
-                        setAllMenuExpanded(!wasExpanded);
-                        if (wasExpanded) {
-                          requestAnimationFrame(() => {
-                            document.getElementById('order')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                          });
-                        }
-                      }} data-testid="button-menu-show-more" aria-expanded={allMenuExpanded} className="focus-ring inline-flex items-center gap-3 rounded-full border border-[#8d4027]/50 px-6 py-3 font-mono-ui text-[9px] font-bold uppercase tracking-[.15em] text-[#612c21] transition hover:bg-[#612c21] hover:text-[#f8ead6]">
-                        {allMenuExpanded ? t('showLess') : t('showMore')}
-                        <ChevronDown size={14} className={`transition-transform ${allMenuExpanded ? 'rotate-180' : ''}`} />
-                      </button>
-                    </div>
-                  )}
                 </div>
               ) : activeCategory && visibleItems.length ? <motion.div layout className="border-t border-[#63372b]/20">{visibleItems.map((item) => <ApiMenuItem key={item.id} item={item} category={activeCategory} locale={locale} t={t} onAdd={addToCart} onDetails={setSelectedProduct} />)}</motion.div> : <MenuNotice kind="empty" t={t} />}
             </div>
@@ -1023,7 +1003,7 @@ function Home() {
 
       <ReservationSection t={t} locale={locale} />
       <footer className="bg-[#530f0c] px-5 py-14 md:px-10 md:py-20">
-        <div className="mx-auto max-w-[1440px]"><div className="flex flex-col justify-between gap-12 border-b border-[#f5eee2]/12 pb-12 md:flex-row md:items-end"><div><img src="/bianco-logo-transparent.png" alt="Bianco بيانكو" data-testid="img-logo-footer" className="h-12 w-[142px] object-contain object-start" /><p className="mt-6 max-w-[320px] font-display text-3xl leading-[.95] text-[#f2b46d]">{t('orderLoud')}<br />{t('eatWell')}</p></div><div className="flex flex-col items-start gap-4 text-[10px] uppercase tracking-[.15em] text-[#9c8f84] md:items-end"><a href={`https://wa.me/${whatsappNumber}`} target="_blank" rel="noreferrer" data-testid="link-footer-whatsapp" className="transition hover:text-[#f2b46d]">{t('whatsappKitchen')} <ArrowUpRight className="ms-1 inline" size={13} /></a><a href={`tel:${phoneNumber.replace(/\s/g, '')}`} data-testid="link-footer-phone" className="transition hover:text-[#f2b46d]">{t('call')} <span dir="ltr">{phoneNumber}</span></a><a href="https://www.instagram.com/" target="_blank" rel="noreferrer" data-testid="link-instagram" className="flex items-center gap-2 transition hover:text-[#f2b46d]"><Instagram size={14} /> {t('followRoom')}</a></div></div><div className="flex flex-col justify-between gap-3 pt-6 font-mono-ui text-[9px] uppercase tracking-[.16em] text-[#716760] md:flex-row"><span>بيانكو · Bianco · {t('madinah')}</span><span data-testid="text-footer-hours">{t('footerHours')}</span><span>© {new Date().getFullYear()} Bianco</span></div></div>
+        <div className="mx-auto max-w-[1440px]"><div className="flex flex-col justify-between gap-12 border-b border-[#f5eee2]/12 pb-12 md:flex-row md:items-end"><div><img src="/bianco-logo-transparent.png" alt="Bianco بيانكو" data-testid="img-logo-footer" className="h-12 w-[142px] object-contain object-start" /><p className="mt-6 max-w-[320px] font-display text-3xl leading-[.95] text-[#f2b46d]">{t('orderLoud')}<br />{t('eatWell')}</p></div><div className="flex flex-col items-start gap-4 text-[10px] uppercase tracking-[.15em] text-[#9c8f84] md:items-end"><a href={`https://wa.me/${whatsappNumber}`} target="_blank" rel="noreferrer" data-testid="link-footer-whatsapp" className="transition hover:text-[#f2b46d]">{t('whatsappKitchen')} <ArrowUpRight className="ms-1 inline" size={13} /></a><a href={`tel:${phoneNumber.replace(/\s/g, '')}`} data-testid="link-footer-phone" className="transition hover:text-[#f2b46d]">{t('call')} <span dir="ltr">{phoneNumber}</span></a><a href="https://www.instagram.com/" target="_blank" rel="noreferrer" data-testid="link-instagram" className="flex items-center gap-2 transition hover:text-[#f2b46d]"><Instagram size={14} /> {t('followRoom')}</a></div></div><div className="flex flex-col justify-between gap-3 pt-6 font-mono-ui text-[11px] uppercase tracking-[.16em] text-[#716760] md:flex-row"><span>بيانكو · Bianco · {t('madinah')}</span><span data-testid="text-footer-hours">{t('footerHours')}</span><span>© {new Date().getFullYear()} Bianco</span></div></div>
       </footer>
 
        {menuEntered && <ApiBasketTray cart={cart} cartError={cartQuery.isError} locale={locale} t={t} trayOpen={trayOpen} onToggle={() => setTrayOpen((open) => !open)} onUpdate={updateQuantity} mutationError={cartMutationError || Boolean(putCart.error)} whatsappUrl={whatsappUrl} />}
@@ -1110,17 +1090,17 @@ function OrderPage() {
   const localeAr = locale === 'ar';
   const cart = cartQuery.data;
   const text = localeAr
-    ? { heading: 'أكمل طلبك', pickup: 'استلام من المطعم', delivery: 'توصيل إلى عنوانك', name: 'الاسم الكامل', phone: 'رقم الجوال', address: 'عنوان التوصيل', notes: 'ملاحظات للمطبخ', payment: 'الدفع الإلكتروني', paymentPending: 'سيتم الدفع عبر Stripe بوضع الاختبار.', continue: 'تابع إلى الدفع', back: 'العودة إلى القائمة', empty: 'سلتك فارغة', subtotal: 'المجموع الفرعي', total: 'الإجمالي', summary: 'طلبك', pickupNote: 'اختر الاستلام من المطعم.', deliveryNote: 'أدخل عنوان التوصيل.', deliveryFee: 'رسوم التوصيل غير محسوبة بعد.', paid: 'تم تأكيد الدفع في وضع الاختبار. لم يتم خصم أموال حقيقية.', failed: 'لم يكتمل الدفع. يمكنك مراجعة طريقة الدفع والمحاولة مجدداً.' }
-    : { heading: 'Complete your order', pickup: 'Pickup', delivery: 'Delivery', name: 'Full name', phone: 'Mobile number', address: 'Delivery address', notes: 'Notes for the kitchen', payment: 'Online payment', paymentPending: 'Payment is processed by Stripe in test mode.', continue: 'Continue to payment', back: 'Back to menu', empty: 'Your bag is empty', subtotal: 'Subtotal', total: 'Total', summary: 'Your order', pickupNote: 'Collect your order at the restaurant.', deliveryNote: 'Enter the address for delivery.', deliveryFee: 'Delivery fee is not included until delivery pricing is configured.', paid: 'Stripe confirmed the test payment. No real money was charged.', failed: 'Payment did not complete. Check your payment method and try again.' };
+    ? { heading: 'أكمل طلبك', pickup: 'استلام من المطعم', delivery: 'توصيل إلى عنوانك', name: 'الاسم الكامل', phone: 'رقم الجوال', address: 'عنوان التوصيل', notes: 'ملاحظات للمطبخ', payment: stripePromise ? 'الدفع الإلكتروني' : 'إرسال الطلب', paymentPending: stripePromise ? 'الدفع آمن عبر Stripe.' : 'سنفتح واتساب ومعه طلبك جاهزاً. أرسله وسيؤكد فريقنا الطلب والدفع معك.', continue: stripePromise ? 'تابع إلى الدفع' : 'أرسل الطلب عبر واتساب', back: 'العودة إلى القائمة', empty: 'سلتك فارغة', subtotal: 'المجموع الفرعي', total: 'الإجمالي', summary: 'طلبك', pickupNote: 'اختر الاستلام من المطعم.', deliveryNote: 'أدخل عنوان التوصيل.', deliveryFee: 'المجموع لا يشمل رسوم التوصيل.', paid: 'تم تأكيد الدفع. شكراً لك.', failed: 'لم يكتمل الدفع. يمكنك مراجعة طريقة الدفع والمحاولة مجدداً.' }
+    : { heading: 'Complete your order', pickup: 'Pickup', delivery: 'Delivery', name: 'Full name', phone: 'Mobile number', address: 'Delivery address', notes: 'Notes for the kitchen', payment: stripePromise ? 'Online payment' : 'Send your order', paymentPending: stripePromise ? 'Payment is processed securely by Stripe.' : 'WhatsApp opens with your order written out. Send it, and our team confirms the order and payment with you.', continue: stripePromise ? 'Continue to payment' : 'Send order on WhatsApp', back: 'Back to menu', empty: 'Your bag is empty', subtotal: 'Subtotal', total: 'Total', summary: 'Your order', pickupNote: 'Collect your order at the restaurant.', deliveryNote: 'Enter the address for delivery.', deliveryFee: 'The total does not include a delivery fee.', paid: 'Payment confirmed. Thank you.', failed: 'Payment did not complete. Check your payment method and try again.' };
   const fieldClass = 'mt-2 w-full border border-[#744438]/25 bg-[#fff8ec] px-4 py-3 text-sm text-[#321a15] outline-none transition placeholder:text-[#96796b] focus:border-[#8d4027] focus:ring-2 focus:ring-[#8d4027]/15';
-  const labelClass = 'block font-mono-ui text-[9px] font-bold uppercase tracking-[.13em] text-[#6d4033]';
+  const labelClass = 'block font-mono-ui text-[11px] font-bold uppercase tracking-[.13em] text-[#6d4033]';
 
   return (
     <main dir={localeAr ? 'rtl' : 'ltr'} className="grain min-h-screen bg-[#f6eddf] text-[#351e19]">
       <header className="border-b border-white/10 bg-[#530f0c] px-5 py-5 text-[#fff2df] md:px-10">
         <div className="mx-auto flex max-w-[1200px] items-center justify-between">
           <a href="/" aria-label="Bianco home" className="font-display text-3xl tracking-tight">Bianco</a>
-          <a href="/#order" data-testid="link-checkout-back-menu" className="inline-flex items-center gap-2 font-mono-ui text-[9px] uppercase tracking-[.12em] text-[#f2c486]"><ArrowLeft size={14} />{text.back}</a>
+          <a href="/#order" data-testid="link-checkout-back-menu" className="inline-flex items-center gap-2 font-mono-ui text-[11px] uppercase tracking-[.12em] text-[#f2c486]"><ArrowLeft size={14} />{text.back}</a>
         </div>
       </header>
       <div className="mx-auto max-w-[1200px] px-5 py-10 md:px-10 md:py-16">
@@ -1151,6 +1131,19 @@ function OrderPage() {
                 event.preventDefault();
                 const fields = new FormData(event.currentTarget);
                 setPaymentMessage('');
+                if (!stripePromise) {
+                  const lines = [
+                    localeAr ? 'مرحباً بيانكو، أود طلب:' : "Hello Bianco, I'd like to order:",
+                    ...cart.items.map(({ item, quantity }) => `${quantity} × ${itemName(item, locale)}`),
+                    `${text.total}: ${formatPrice(cart.subtotal, locale)}`,
+                    fulfillment === 'pickup' ? text.pickup : `${text.delivery}: ${fields.get('address')}`,
+                    `${text.name}: ${fields.get('name')}`,
+                    `${text.phone}: ${fields.get('phone')}`,
+                    fields.get('notes') ? `${text.notes}: ${fields.get('notes')}` : '',
+                  ].filter(Boolean);
+                  window.location.assign(`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(lines.join('\n'))}`);
+                  return;
+                }
                 createIntent.mutate({ data: {
                   cartId,
                   fulfillment,
@@ -1160,7 +1153,7 @@ function OrderPage() {
                   notes: String(fields.get('notes') ?? ''),
                 } }, {
                   onSuccess: (intent) => { setPaymentIntent(intent); setPaymentStatus(null); },
-                  onError: () => setPaymentMessage(localeAr ? 'تعذر بدء الدفع. تحقق من Stripe وحاول مرة أخرى.' : 'Could not start payment. Check the Stripe test setup and try again.'),
+                  onError: () => setPaymentMessage(localeAr ? 'تعذر بدء الدفع. حاول مرة أخرى أو اتصل بنا.' : 'Could not start payment. Please try again or call us.'),
                 });
               }}>
                 <h2 className="font-display text-3xl">{localeAr ? 'بيانات التواصل' : 'Your details'}</h2>
@@ -1171,10 +1164,10 @@ function OrderPage() {
                   <label className={`${labelClass} sm:col-span-2`}>{text.notes}<textarea className={fieldClass} name="notes" rows={2} /></label>
                 </div>
                 <div className="mt-7 border-t border-[#63372b]/15 pt-5">
-                  <p className="flex items-center gap-2 font-mono-ui text-[10px] font-bold uppercase tracking-[.13em] text-[#6d4033]"><CreditCard size={15} />{text.payment}</p>
+                  <p className="flex items-center gap-2 font-mono-ui text-[10px] font-bold uppercase tracking-[.13em] text-[#6d4033]">{stripePromise ? <CreditCard size={15} /> : <MessageCircle size={15} />}{text.payment}</p>
                   <p className="mt-3 border border-[#9b4f2b]/20 bg-[#f6eddf] p-4 text-xs leading-relaxed text-[#795f50]">{text.paymentPending}</p>
                   {paymentMessage && <p role="alert" className="mt-3 text-sm text-red-900">{paymentMessage}</p>}
-                  <button type="submit" disabled={createIntent.isPending} className="mt-5 flex w-full items-center justify-between bg-[#5c1712] px-5 py-4 text-[10px] font-bold uppercase tracking-[.14em] text-[#fff2df] transition hover:bg-[#7a2b20] disabled:cursor-wait disabled:opacity-55" data-testid="button-continue-to-payment"><span>{createIntent.isPending ? (localeAr ? 'جارٍ تجهيز الدفع…' : 'Preparing secure payment…') : text.continue}</span><CreditCard size={16} /></button>
+                  <button type="submit" disabled={createIntent.isPending} className="mt-5 flex w-full items-center justify-between bg-[#5c1712] px-5 py-4 text-[10px] font-bold uppercase tracking-[.14em] text-[#fff2df] transition hover:bg-[#7a2b20] disabled:cursor-wait disabled:opacity-55" data-testid="button-continue-to-payment"><span>{createIntent.isPending ? (localeAr ? 'جارٍ تجهيز الدفع…' : 'Preparing secure payment…') : text.continue}</span>{stripePromise ? <CreditCard size={16} /> : <MessageCircle size={16} />}</button>
                 </div>
               </form> : stripePromise ? (
                 <Elements stripe={stripePromise} options={{ clientSecret: paymentIntent.clientSecret }}>

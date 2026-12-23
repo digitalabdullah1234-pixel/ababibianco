@@ -274,7 +274,7 @@ body { background: #110d0c; }
   .quiet-hero-frame, .quiet-hero-frame::after { transform: none; }
 }
 
-.bianco-menu img[src*="-cutout.png"] {
+.bianco-menu img[src*="-cutout.webp"] {
   background-color: #f1e5d2;
   filter: drop-shadow(0 5px 8px rgba(38, 18, 12, .16));
   object-fit: contain;
@@ -317,8 +317,8 @@ body { background: #110d0c; }
   .reservation-field { transition: none; }
 }
 
-[data-testid="tray-panel"] img[src*="-cutout.png"],
-[data-testid="panel-cart"] img[src*="-cutout.png"] {
+[data-testid="tray-panel"] img[src*="-cutout.webp"],
+[data-testid="panel-cart"] img[src*="-cutout.webp"] {
   background-color: #f1e5d2;
   object-fit: contain;
   opacity: 1;
