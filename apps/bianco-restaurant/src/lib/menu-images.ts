@@ -37,12 +37,12 @@ export function resolveMenuImage(path: string | null | undefined) {
   const resolvedFilename =
     overriddenFilename ??
     (cutoutMenuImages.has(filename)
-      ? filename.replace(/\.[^.]+$/, '-cutout.png')
+      ? filename.replace(/\.[^.]+$/, '-cutout.webp')
       : filename);
 
   return `${import.meta.env.BASE_URL}${directory}${resolvedFilename}`;
 }
 
 export function isMenuCutoutImage(path: string | null | undefined) {
-  return Boolean(path?.includes('-cutout.png'));
+  return Boolean(path?.includes('-cutout.webp'));
 }
