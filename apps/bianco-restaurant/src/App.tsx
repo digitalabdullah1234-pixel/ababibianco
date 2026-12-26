@@ -710,6 +710,10 @@ function ReservationSection({ t, locale }: { t: Translate; locale: Locale }) {
 }
 
 const tourStops = ['Entrance', 'Hall', 'Table', 'Food', 'Celebration'];
+// Shown uncropped, over a blurred copy that fills any space at the sides.
+const wholePhotos = ['Entrance', 'Hall'];
+// Raise v when a photo changes: browsers keep the old file for hours.
+const tourPhoto = (stop: string) => `${import.meta.env.BASE_URL}tour/${stop.toLowerCase()}.webp?v=2`;
 
 // The stage stays pinned while the page scrolls; each stretch of scroll is one stop.
 function RestaurantTour({ t, onReserve }: { t: Translate; onReserve: () => void }) {
@@ -726,7 +730,7 @@ function RestaurantTour({ t, onReserve }: { t: Translate; onReserve: () => void 
 
   return (
     <section ref={ref} id="tour" aria-labelledby="tour-heading" style={{ height: `${tourStops.length * 70 + 100}vh` }} className="relative bg-[#530f0c] text-[#fff2df]">
-      <div className="sticky top-0 mx-auto flex h-[100svh] max-w-[1440px] flex-col gap-5 px-5 pb-8 pt-[90px] md:px-10 lg:grid lg:grid-cols-[1fr_minmax(0,1.05fr)] lg:gap-16 lg:pb-12 lg:pt-[116px]">
+      <div className="sticky top-0 mx-auto flex h-[100svh] max-w-[1440px] flex-col gap-5 px-5 pb-8 pt-[90px] md:px-10 lg:grid lg:grid-cols-[1fr_auto] lg:gap-16 lg:pb-12 lg:pt-[116px]">
         <div className="contents lg:flex lg:flex-col lg:justify-between">
           <div>
             <h2 id="tour-heading" className="font-display text-[2.6rem] leading-[.95] tracking-[-.04em] lg:text-7xl">{t('tourTitle')}</h2>
@@ -742,11 +746,14 @@ function RestaurantTour({ t, onReserve }: { t: Translate; onReserve: () => void 
           </ol>
           <button type="button" onClick={onReserve} data-testid="button-tour-reserve" className="focus-ring hidden w-fit border border-[#f2c486] bg-[#f2c486] px-8 py-4 text-[.8rem] font-semibold uppercase tracking-[.2em] text-[#3b1510] transition-colors hover:bg-[#fff8ed] lg:block">{t('reserve')}</button>
         </div>
-        <div className="relative order-2 min-h-0 flex-1 lg:order-none lg:h-full">
+        <div className="relative order-2 min-h-0 flex-1 lg:order-none lg:me-10 lg:aspect-[3/4] lg:h-[calc(100svh-164px)] lg:flex-none">
           <span aria-hidden="true" className="absolute inset-0 hidden translate-x-4 translate-y-4 border border-[#f2c486]/45 lg:block" />
           <div className="relative h-full overflow-hidden bg-[#3c0b09]">
             {tourStops.map((stop, index) => (
-              <img key={stop} src={`${import.meta.env.BASE_URL}tour/${stop.toLowerCase()}.webp`} alt={t(`tour${stop}`)} aria-hidden={index !== active} loading="lazy" style={{ clipPath: index <= active ? 'inset(0)' : 'inset(100% 0 0 0)', transform: index === active ? 'none' : 'scale(1.08)' }} className="absolute inset-0 h-full w-full object-cover transition-[clip-path,transform] duration-[900ms] ease-[cubic-bezier(.22,1,.36,1)] motion-reduce:transition-none" />
+              <div key={stop} aria-hidden={index !== active} style={{ clipPath: index <= active ? 'inset(0)' : 'inset(100% 0 0 0)' }} className="absolute inset-0 overflow-hidden bg-[#3c0b09] transition-[clip-path] duration-[900ms] ease-[cubic-bezier(.22,1,.36,1)] motion-reduce:transition-none">
+                {wholePhotos.includes(stop) && <img src={tourPhoto(stop)} alt="" loading="lazy" className="absolute inset-0 h-full w-full scale-125 object-cover opacity-60 blur-2xl" />}
+                <img src={tourPhoto(stop)} alt={t(`tour${stop}`)} loading="lazy" className={`absolute inset-0 h-full w-full ${wholePhotos.includes(stop) ? 'object-contain' : 'object-cover'}`} />
+              </div>
             ))}
           </div>
         </div>
