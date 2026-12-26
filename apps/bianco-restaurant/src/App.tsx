@@ -1,16 +1,14 @@
-import { type FormEvent, type ReactNode, useEffect, useMemo, useState } from 'react';
+import { type FormEvent, type ReactNode, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { QueryClient, QueryClientProvider, useQueryClient } from '@tanstack/react-query';
-import { AnimatePresence, motion, type Variants } from 'framer-motion';
+import { AnimatePresence, motion, MotionConfig, useMotionValueEvent, useScroll, type Variants } from 'framer-motion';
 import { Elements, PaymentElement, useElements, useStripe } from '@stripe/react-stripe-js';
 import { loadStripe } from '@stripe/stripe-js';
 import {
   ArrowLeft,
   ArrowUpRight,
-  BookOpenText,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
-  Clock3,
   CreditCard,
   Instagram,
   MessageCircle,
@@ -26,6 +24,7 @@ import {
 import { ErrorBoundary } from '@/components/error-boundary';
 import { Toaster } from '@/components/ui/toaster';
 import { TooltipProvider } from '@/components/ui/tooltip';
+import { allergens, itemAllergens, type Allergen } from '@/lib/allergens';
 import { trackEvent } from '@/lib/analytics';
 import { isMenuCutoutImage, resolveMenuImage } from '@/lib/menu-images';
 import {
@@ -91,8 +90,7 @@ const ui: Record<Locale, Record<string, string>> = {
     dailyHours: 'Daily 12 PM — 2 AM',
     heroFooterLeft: 'Italian dining · Madinah', heroFooterCenter: 'Open daily', heroFooterRight: '12 PM — 2 AM',
     heroDescription: 'to our Classic Italian Menu, where authenticity and traditional flavors come together to offer you a pleasant and memorable dining experience.',
-    heroReservationQuestion: 'Wanna reserve a table?',
-    viewMenu: 'View the menu', reservationsPhone: 'Reservations by phone', addOrder: 'Add to order',
+       viewMenu: 'View the menu', reservationsPhone: 'Reservations by phone', addOrder: 'Add to order',
     menuGalleryTitle: 'Made to be seen.', menuGalleryText: 'A few plates from our Italian kitchen. Keep scrolling — there is more to come.', pauseGallery: 'Pause gallery', playGallery: 'Play gallery',
     allCategories: 'All', yourCart: 'Your Cart',
     cartEyebrow: 'Your table, to go', cartTitle: 'Your order', closeCart: 'Close cart',
@@ -102,33 +100,31 @@ const ui: Record<Locale, Record<string, string>> = {
     closeDetails: 'Close product details', reservationText: 'Call with your party size and preferred time to check availability and confirm your reservation with our team.',
     call: 'Call', openDaily: 'Open daily · 12 PM — 2 AM',
     chooseYour: 'Made for', damage: 'long evenings.', menuIntro: 'The full Bianco menu. Find your dish, then add it to your order.',
+    contains: 'Contains', allergenAsk: 'Ask our team about allergens', allergenTitle: 'Food allergies?', allergenText: 'These are the foods people are most often allergic to. Our kitchen is still checking the details shown on each dish, so please ask our team before you order.',
     emptyNow: 'Empty for now.', emptySummary: 'Add a plate and we’ll keep your order here while you browse.',
     more: 'more', subtotal: 'Subtotal', reviewCheckout: 'Review & checkout', secureWhatsapp: 'Checkout securely via WhatsApp',
     prices: 'Prices in Saudi Riyal · pickup or delivery', fullBag: 'Open full bag',
-    trustTitle: 'The kind of place you come back to.',
-    trustIntro: 'Start with a menu you can explore, prices you can see, and our team only a call away.',
-    trustMenuTitle: 'Know the menu.',
-    trustMenuText: 'Explore dishes and see prices in Saudi riyals before you choose.',
-    trustOrderTitle: 'Order your way.',
-    trustOrderText: 'Start your order on WhatsApp or call Bianco directly.',
-    trustHoursTitle: 'Made for late evenings.',
-    trustHoursText: 'We’re open every day, from 12 PM until 2 AM.',
-    trustMenuCta: 'Explore the menu',
-    trustCallCta: 'Call Bianco',
+    tourTitle: 'Step inside Bianco.', tourHint: 'Scroll to walk through the restaurant.',
+    tourEntrance: 'The entrance', tourEntranceText: 'Olive trees on either side and our name above the door.',
+    tourHall: 'The hall', tourHallText: 'Tall white columns, a wall of glass and lamps that hang like petals.',
+    tourTable: 'Your table', tourTableText: 'Dark marble, deep chairs and a view of the terrace.',
+    tourFood: 'The food', tourFoodText: 'Pizza, pasta and salads, set in the middle for everyone.',
+    tourCelebration: 'Your celebration', tourCelebrationText: 'Graduations, birthdays and big family nights. Tell us the occasion when you book.',
     trayOpen: 'Open tray', trayClose: 'Close tray', checkout: 'Checkout', selected: 'selected', tableOpen: 'Your table is open', addToTable: 'Add a plate and your table will hold it here.',
     orderLoud: 'Order loud.', eatWell: 'Eat well.',
     whatsappKitchen: 'WhatsApp the kitchen', followRoom: 'Follow the room', footerHours: '12 PM — 2 AM · Every day',
     reservationHeading: 'A table, set for you.',
-    reservationIntro: 'Tell us what you have in mind. This preview helps you prepare the details; our team confirms availability by phone.',
-    reservationName: 'Full name', reservationMobile: 'Mobile number', reservationEmail: 'Email address',
+    reservationIntro: 'Choose your day, time and party size. Your request opens in WhatsApp ready to send, and our team confirms your table.',
+    reservationFormTitle: 'Book your table online', reservationSend: 'Send booking on WhatsApp', reservationMessage: "Hello Bianco, I'd like to book a table:",
+    reservationName: 'Full name', reservationMobile: 'Mobile number',
     reservationDate: 'Reservation date', reservationTime: 'Preferred time', reservationGuests: 'Guests',
     reservationTables: 'Tables', reservationOccasion: 'Occasion', reservationNotes: 'Notes for our team',
     reservationChoose: 'Choose an occasion', occasionDinner: 'Dinner', occasionBirthday: 'Birthday celebration', occasionGathering: 'Large gathering',
     occasionAnniversary: 'Anniversary', occasionBusiness: 'Business dinner', occasionOther: 'Something else',
     reservationNotesHint: 'Dietary requests, a little detail about the occasion…',
-    reservationUnavailable: 'Online reservations are not available yet',
-    reservationUnavailableText: 'Nothing will be sent or saved from this preview. Call us and we’ll check your preferred time together.',
-    reservationPhoneCta: 'Call to check availability', reservationFormNote: 'A request is not a confirmed reservation.',
+    reservationCallTitle: 'Prefer to call?',
+    reservationCallText: 'Our team can check your preferred time with you.',
+    reservationPhoneCta: 'Call Bianco', reservationFormNote: 'Your table is booked once our team confirms it.',
     reservationOneTable: '1 table', reservationManyTables: 'tables',
     reservationPartyHint: 'Up to 4 guests per table · maximum 10 tables (40 guests).',
     reservationOccasionRequired: 'Required for parties of 5 or more.',
@@ -144,8 +140,7 @@ const ui: Record<Locale, Record<string, string>> = {
     dailyHours: 'يومياً 12 ظهراً — 2 صباحاً',
     heroFooterLeft: 'تجربة إيطالية · المدينة', heroFooterCenter: 'مفتوح يومياً', heroFooterRight: '12 ظهراً — 2 صباحاً',
     heroDescription: 'إلى قائمتنا الإيطالية الكلاسيكية، حيث تجتمع الأصالة والنكهات التقليدية لتمنحكم تجربة طعام ممتعة لا تُنسى.',
-    heroReservationQuestion: 'هل ترغب في حجز طاولة؟',
-    viewMenu: 'شاهد القائمة', reservationsPhone: 'الحجز عبر الهاتف', addOrder: 'أضف إلى الطلب',
+       viewMenu: 'شاهد القائمة', reservationsPhone: 'الحجز عبر الهاتف', addOrder: 'أضف إلى الطلب',
     menuGalleryTitle: 'أطباق تستحق أن تُرى.', menuGalleryText: 'مختارات من مطبخنا الإيطالي. واصل التمرير — هناك المزيد.', pauseGallery: 'إيقاف معرض الأطباق', playGallery: 'تشغيل معرض الأطباق',
     allCategories: 'الكل', yourCart: 'سلتك',
     cartEyebrow: 'مائدتك، أينما كنت', cartTitle: 'طلبك', closeCart: 'إغلاق السلة',
@@ -155,33 +150,31 @@ const ui: Record<Locale, Record<string, string>> = {
     closeDetails: 'إغلاق تفاصيل الطبق', reservationText: 'اتصل بنا مع عدد الضيوف والوقت المفضل للتحقق من التوفر وتأكيد حجزك مع فريقنا.',
     call: 'اتصل', openDaily: 'مفتوح يومياً · 12 ظهراً — 2 صباحاً',
     chooseYour: 'نكهاتٌ تُحكى', damage: 'على مهل.', menuIntro: 'قائمة بيانكو كاملة. اختر طبقك وأضفه إلى طلبك.',
+    contains: 'يحتوي على', allergenAsk: 'اسأل فريقنا عن مسببات الحساسية', allergenTitle: 'هل لديك حساسية طعام؟', allergenText: 'هذه أكثر الأطعمة المسببة للحساسية شيوعاً. ما زال مطبخنا يراجع التفاصيل المعروضة على كل طبق، لذا يرجى سؤال فريقنا قبل الطلب.',
     emptyNow: 'فارغة الآن.', emptySummary: 'أضف طبقاً وسنحتفظ بطلبك هنا أثناء التصفح.',
     more: 'إضافية', subtotal: 'المجموع', reviewCheckout: 'راجع وأكمل الطلب', secureWhatsapp: 'إتمام الطلب بأمان عبر واتساب',
     prices: 'الأسعار بالريال السعودي · استلام أو توصيل', fullBag: 'افتح السلة كاملة',
-    trustTitle: 'مكانٌ تحب أن تعود إليه.',
-    trustIntro: 'قائمة واضحة، وأسعار بالريال السعودي، وفريقنا على بُعد مكالمة.',
-    trustMenuTitle: 'اعرف قائمتنا.',
-    trustMenuText: 'تصفّح الأطباق واطّلع على أسعارها بالريال السعودي قبل الاختيار.',
-    trustOrderTitle: 'اطلب بالطريقة التي تناسبك.',
-    trustOrderText: 'ابدأ طلبك عبر واتساب أو اتصل ببيانكو مباشرة.',
-    trustHoursTitle: 'للأمسيات الطويلة.',
-    trustHoursText: 'نستقبلكم يومياً من 12 ظهراً حتى 2 صباحاً.',
-    trustMenuCta: 'استكشف القائمة',
-    trustCallCta: 'اتصل ببيانكو',
+    tourTitle: 'تفضّل إلى بيانكو.', tourHint: 'مرّر للأسفل لتتجول في المطعم.',
+    tourEntrance: 'المدخل', tourEntranceText: 'أشجار الزيتون على الجانبين واسمنا فوق الباب.',
+    tourHall: 'الصالة', tourHallText: 'أعمدة بيضاء عالية وواجهة زجاجية ومصابيح معلّقة كالبتلات.',
+    tourTable: 'طاولتك', tourTableText: 'رخام داكن ومقاعد مريحة وإطلالة على التراس.',
+    tourFood: 'الأطباق', tourFoodText: 'بيتزا وباستا وسلطات في وسط الطاولة للجميع.',
+    tourCelebration: 'مناسبتك', tourCelebrationText: 'التخرج وأعياد الميلاد والليالي العائلية. أخبرنا بالمناسبة عند الحجز.',
     trayOpen: 'افتح مائدتك', trayClose: 'أغلق مائدتك', checkout: 'إتمام الطلب', selected: 'مختارة', tableOpen: 'مائدتك مفتوحة', addToTable: 'أضف طبقاً وسنحتفظ به هنا أثناء التصفح.',
     orderLoud: 'اطلب بشغف.', eatWell: 'وكل جيداً.',
     whatsappKitchen: 'راسل المطبخ عبر واتساب', followRoom: 'تابع أجواءنا', footerHours: '12 ظهراً — 2 صباحاً · يومياً',
     reservationHeading: 'مائدة، أعددناها لك.',
-    reservationIntro: 'أخبرنا بما ترغب به. تساعدك هذه المعاينة على تجهيز التفاصيل؛ وفريقنا يؤكد التوفر عبر الهاتف.',
-    reservationName: 'الاسم الكامل', reservationMobile: 'رقم الجوال', reservationEmail: 'البريد الإلكتروني',
+    reservationIntro: 'اختر اليوم والوقت وعدد الضيوف. يفتح طلبك في واتساب جاهزاً للإرسال، ويؤكد فريقنا طاولتك.',
+    reservationFormTitle: 'احجز طاولتك أونلاين', reservationSend: 'أرسل الحجز عبر واتساب', reservationMessage: 'مرحباً بيانكو، أود حجز طاولة:',
+    reservationName: 'الاسم الكامل', reservationMobile: 'رقم الجوال',
     reservationDate: 'تاريخ الحجز', reservationTime: 'الوقت المفضل', reservationGuests: 'عدد الضيوف',
     reservationTables: 'عدد الطاولات', reservationOccasion: 'المناسبة', reservationNotes: 'ملاحظات لفريقنا',
     reservationChoose: 'اختر المناسبة', occasionDinner: 'عشاء', occasionBirthday: 'احتفال بعيد ميلاد', occasionGathering: 'تجمع كبير',
     occasionAnniversary: 'ذكرى سنوية', occasionBusiness: 'عشاء عمل', occasionOther: 'مناسبة أخرى',
     reservationNotesHint: 'طلبات غذائية أو تفاصيل بسيطة عن المناسبة…',
-    reservationUnavailable: 'الحجز الإلكتروني غير متاح حالياً',
-    reservationUnavailableText: 'لن يتم إرسال أو حفظ أي شيء من هذه المعاينة. اتصل بنا لنتحقق معاً من الوقت المناسب.',
-    reservationPhoneCta: 'اتصل للتحقق من التوفر', reservationFormNote: 'إرسال الطلب لا يعني تأكيد الحجز.',
+    reservationCallTitle: 'تفضل الاتصال؟',
+    reservationCallText: 'يمكن لفريقنا التحقق معك من الوقت المناسب.',
+    reservationPhoneCta: 'اتصل ببيانكو', reservationFormNote: 'يتم الحجز بعد تأكيد فريقنا.',
     reservationOneTable: 'طاولة واحدة', reservationManyTables: 'طاولات',
     reservationPartyHint: 'حتى 4 ضيوف لكل طاولة · 10 طاولات كحد أقصى (40 ضيفاً).',
     reservationOccasionRequired: 'مطلوب للمجموعات التي تضم 5 ضيوف أو أكثر.',
@@ -454,21 +447,62 @@ function ApiMenuHighlights({
           {repeatedItems.map(({ item, category }, index) => {
             const isDuplicate = index >= items.length;
             const image = menuImage(item.imagePath);
-            const isCutoutPhoto = isMenuCutoutImage(image);
             return (
-              <button type="button" key={`${item.id}-${index}`} onClick={() => onSelect(item)} aria-hidden={isDuplicate} tabIndex={isDuplicate ? -1 : undefined} data-testid={`button-featured-${item.id}${isDuplicate ? '-duplicate' : ''}`} className={`menu-highlight-card group relative h-[230px] w-[230px] shrink-0 overflow-hidden border text-start md:h-[280px] md:w-[280px] ${isCutoutPhoto ? 'border-[#6c3b2d]/20 bg-[#f1e5d2]' : 'border-[#f5eee2]/20 bg-[#420b09]'}`}>
-                {image ? <img src={image} alt={itemName(item, locale)} loading="lazy" className={`absolute inset-0 h-full w-full transition duration-700 group-hover:scale-105 ${isCutoutPhoto ? 'object-contain p-5 drop-shadow-[0_14px_18px_rgba(59,27,19,.18)]' : 'object-cover opacity-65 group-hover:opacity-85'}`} /> : <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_25%,rgba(232,189,130,.22),transparent_35%),linear-gradient(135deg,#681b16,#2d0808)]" aria-hidden="true" />}
-                {!isCutoutPhoto && <div className="absolute inset-0 bg-gradient-to-t from-[#210604] via-[#210604]/20 to-transparent" />}
-                <div className={`relative flex h-full flex-col justify-between p-5 ${isCutoutPhoto ? 'text-[#3a211b]' : 'text-[#fff2df]'}`}>
-                  <span className={`font-mono-ui text-[11px] uppercase tracking-[.18em] ${isCutoutPhoto ? 'text-[#9b4f2b]' : 'text-[#e8bd82]'}`}>{locale === 'ar' ? category.titleAr : category.titleEn}</span>
-                  <span><span className="block font-display text-[2rem] leading-none">{itemName(item, locale)}</span><span className={`mt-2 block font-mono-ui text-[10px] ${isCutoutPhoto ? 'text-[#765b4e]' : 'text-[#f7d8be]'}`}>{formatPrice(item.price, locale)}</span></span>
-                </div>
+              <button type="button" key={`${item.id}-${index}`} onClick={() => onSelect(item)} aria-hidden={isDuplicate} tabIndex={isDuplicate ? -1 : undefined} data-testid={`button-featured-${item.id}${isDuplicate ? '-duplicate' : ''}`} className="menu-highlight-card group flex w-[250px] shrink-0 flex-col border border-[#6c3b2d]/20 bg-[#f6ead8] text-start text-[#3a211b] md:w-[300px]">
+                <span className="block aspect-[5/4] w-full overflow-hidden">
+                  {image && <img src={image} alt="" loading="lazy" className={`h-full w-full transition duration-700 group-hover:scale-105 ${isMenuCutoutImage(image) ? 'object-contain p-5' : 'object-cover'}`} />}
+                </span>
+                <span className="flex flex-1 flex-col border-t border-[#6c3b2d]/20 p-5">
+                  <span className="text-[13px] text-[#8c4028]">{locale === 'ar' ? category.titleAr : category.titleEn}</span>
+                  <span className="mt-1 block font-display text-[1.75rem] leading-[1.05]">{itemName(item, locale)}</span>
+                  <span className="mt-auto block pt-3 text-[1.25rem] font-bold text-[#8c4028]">{formatPrice(item.price, locale)}</span>
+                </span>
               </button>
             );
           })}
         </div>
       </div>
     </section>
+  );
+}
+
+const hatching = Array.from({ length: 28 }, (_, i) => `M${i * 1.75 - 24} 24L${i * 1.75} 0`).join('');
+
+function AllergenIcon({ name, className }: { name: Allergen; className: string }) {
+  const id = useId();
+  const { path, shade } = allergens[name];
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.1} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={className}>
+      <mask id={id} maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24" stroke="none">
+        <path d={shade} fill="#fff" />
+        <path d={shade} fill="#000" transform="translate(-3.2 -1.6)" />
+      </mask>
+      <path d={hatching} strokeWidth={0.6} mask={`url(#${id})`} />
+      <path d={path} />
+    </svg>
+  );
+}
+
+function AllergenIcons({ list, locale, large = false }: { list: Allergen[]; locale: Locale; large?: boolean }) {
+  return (
+    <ul className={large ? 'grid grid-cols-5 gap-x-1 gap-y-5 md:flex md:gap-x-8' : 'flex flex-wrap gap-x-3.5 gap-y-2.5'}>
+      {list.map((key) => (
+        <li key={key} className={`flex flex-col items-center gap-1.5 text-center font-medium leading-tight ${large ? 'text-[12px] md:text-[14px]' : 'text-[12px]'}`}>
+          <AllergenIcon name={key} className={large ? 'h-10 w-10' : 'h-7 w-7'} />
+          {allergens[key][locale]}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function ItemAllergens({ itemId, locale, t }: { itemId: string; locale: Locale; t: Translate }) {
+  const list = itemAllergens[itemId];
+  if (list && !list.length) return null;
+  return (
+    <div data-testid={`allergens-${itemId}`} className="mt-3 text-[13px]">
+      {list ? <><p className="mb-2">{t('contains')}</p><AllergenIcons list={list} locale={locale} /></> : <p>{t('allergenAsk')}</p>}
+    </div>
   );
 }
 
@@ -490,7 +524,7 @@ function ApiMenuItem({
   const image = menuImage(item.imagePath);
   const isCutoutPhoto = isMenuCutoutImage(image);
   return (
-    <motion.article layout initial={{ opacity: 0, y: 12 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-40px' }} data-testid={`card-menu-item-${item.id}`} className="group grid grid-cols-[104px_minmax(0,1fr)] gap-x-4 gap-y-3 border-b border-[#63372b]/16 py-5 sm:grid-cols-[112px_minmax(0,1fr)_auto] sm:items-center sm:gap-5">
+    <motion.article layout initial={{ opacity: 0, y: 12 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-40px' }} data-testid={`card-menu-item-${item.id}`} className="group grid grid-cols-[104px_minmax(0,1fr)] gap-x-4 gap-y-3 border-b border-[#63372b]/16 py-5 sm:grid-cols-[136px_minmax(0,1fr)_auto] sm:items-center sm:gap-5">
       <button type="button" onClick={() => onDetails(item)} data-testid={`button-menu-details-${item.id}`} className={`focus-ring relative aspect-square self-start overflow-hidden text-start ${isCutoutPhoto ? 'bg-transparent' : 'bg-[#ead7bd]'}`}>
         {image ? <img src={image} alt={itemName(item, locale)} loading="lazy" className={`h-full w-full transition duration-700 group-hover:scale-105 ${isCutoutPhoto ? 'object-contain p-1.5 drop-shadow-[0_8px_10px_rgba(59,27,19,.16)]' : 'object-cover'}`} /> : <div className="menu-image-empty h-full w-full p-3" aria-hidden="true"><span className="font-mono-ui text-[11px] uppercase tracking-[.18em] text-[#814331]">Bianco</span><span className="mt-4 block font-display text-xl leading-none text-[#612c21]">{itemName(item, locale)}</span></div>}
       </button>
@@ -499,9 +533,10 @@ function ApiMenuItem({
         <h3 className="mt-2 font-display text-[1.8rem] leading-[.9] tracking-[-.025em] text-[#351e19]">{itemName(item, locale)}</h3>
         <p className="mt-2 max-w-[35rem] text-[13px] leading-[1.45] text-[#67473c]">{itemDescription(item, locale)}</p>
         {item.calories !== null && <p className="mt-2 font-mono-ui text-[11px] uppercase tracking-[.1em] text-[#7d5a4b]">{item.calories} kcal</p>}
+        <div className="text-[#5e3a2f]"><ItemAllergens itemId={item.id} locale={locale} t={t} /></div>
       </button>
       <div className="col-start-2 flex items-center justify-between gap-3 sm:col-start-auto sm:flex-col sm:items-end">
-        <span className="whitespace-nowrap font-mono-ui text-[13px] text-[#8c4028]">{formatPrice(item.price, locale)}</span>
+        <span className="whitespace-nowrap text-[1.3rem] font-bold leading-none text-[#8c4028]">{formatPrice(item.price, locale)}</span>
         <button type="button" onClick={() => onAdd(item)} data-testid={`button-menu-add-${item.id}`} className="focus-ring flex min-h-11 items-center gap-2 border border-[#8d4a32]/35 px-3 py-2 font-mono-ui text-[11px] font-bold uppercase tracking-[.12em] text-[#612c21] transition hover:border-[#612c21] hover:bg-[#612c21] hover:text-[#f8ead6]"><Plus size={13} /> {t('addOrder')}</button>
       </div>
     </motion.article>
@@ -516,7 +551,7 @@ function ApiMenuDetailModal({ item, category, onClose, onAdd, locale, t }: { ite
       <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose} className="fixed inset-0 z-[80] flex items-center justify-center bg-[#080706]/80 p-4 backdrop-blur-sm" data-testid="modal-menu-backdrop">
         <motion.div initial={{ opacity: 0, y: 22, scale: .98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 12, scale: .98 }} onClick={(event) => event.stopPropagation()} className="relative grid max-h-[90vh] w-full max-w-[860px] overflow-y-auto border border-white/[.14] bg-[#1a1816] md:grid-cols-[.9fr_1.1fr]" data-testid={`modal-menu-item-${item.id}`}>
           <div className={`relative min-h-[270px] md:min-h-[480px] ${isCutoutPhoto ? 'bg-[#f1e5d2]' : ''}`}>{image ? <img src={image} alt={itemName(item, locale)} className={`absolute inset-0 h-full w-full ${isCutoutPhoto ? 'object-contain p-8' : 'object-cover opacity-80'}`} /> : <div className="menu-image-empty absolute inset-0 p-6"><span className="font-mono-ui text-[11px] uppercase tracking-[.22em] text-[#765044]">Bianco / {locale === 'ar' ? 'من المطبخ' : 'from the kitchen'}</span><span className="mt-10 block max-w-[12rem] font-display text-5xl leading-[.85] text-[#491d17]">{itemName(item, locale)}</span></div>}{!isCutoutPhoto && <div className="absolute inset-0 bg-gradient-to-t from-[#171513] via-transparent to-transparent" />}</div>
-          <div className="flex flex-col justify-between p-6 md:p-10"><button type="button" onClick={onClose} aria-label={t('closeDetails')} data-testid="button-close-menu-modal" className="absolute end-4 top-4 rounded-full border border-white/15 p-2 text-[#c6bdb2] transition hover:border-[#e8c78e] hover:text-[#e8c78e]"><X size={17} /></button><div><p className="font-mono-ui text-[10px] uppercase tracking-[.22em] text-[#e8c78e]">{category ? (locale === 'ar' ? category.titleAr : category.titleEn) : t('kitchen')}</p><h2 className="mt-5 max-w-[380px] font-display text-6xl leading-[.88] tracking-[-.03em] text-[#efe8dc]">{itemName(item, locale)}</h2><p className="mt-7 max-w-[390px] text-base leading-relaxed text-[#b8afa5]">{itemDescription(item, locale)}</p>{item.calories !== null && <p className="mt-4 font-mono-ui text-[10px] uppercase tracking-[.14em] text-[#9c8f84]">{item.calories} kcal</p>}</div><div className="mt-12"><p className="font-mono-ui text-xs text-[#e8c78e]">{formatPrice(item.price, locale)}</p><button type="button" onClick={() => { onAdd(item); onClose(); }} data-testid={`button-modal-menu-add-${item.id}`} className="mt-5 flex w-full items-center justify-between bg-[#e8c78e] px-5 py-4 text-[11px] font-semibold uppercase tracking-[.16em] text-[#171513] transition hover:bg-[#f0d7a9]"><span>{t('addOrder')}</span><Plus size={16} /></button></div></div>
+          <div className="flex flex-col justify-between p-6 md:p-10"><button type="button" onClick={onClose} aria-label={t('closeDetails')} data-testid="button-close-menu-modal" className="absolute end-4 top-4 z-10 rounded-full border border-white/30 bg-[#1a1816] p-3 text-[#f5eee2] transition hover:border-[#e8c78e] hover:text-[#e8c78e]"><X size={17} /></button><div><p className="font-mono-ui text-[10px] uppercase tracking-[.22em] text-[#e8c78e]">{category ? (locale === 'ar' ? category.titleAr : category.titleEn) : t('kitchen')}</p><h2 className="mt-5 max-w-[380px] font-display text-6xl leading-[.88] tracking-[-.03em] text-[#efe8dc]">{itemName(item, locale)}</h2><p className="mt-7 max-w-[390px] text-base leading-relaxed text-[#b8afa5]">{itemDescription(item, locale)}</p>{item.calories !== null && <p className="mt-4 font-mono-ui text-[10px] uppercase tracking-[.14em] text-[#9c8f84]">{item.calories} kcal</p>}<div className="text-[#efe0ca]"><ItemAllergens itemId={item.id} locale={locale} t={t} /></div></div><div className="mt-12"><p className="text-[1.9rem] font-bold leading-none text-[#e8c78e]">{formatPrice(item.price, locale)}</p><button type="button" onClick={() => { onAdd(item); onClose(); }} data-testid={`button-modal-menu-add-${item.id}`} className="mt-5 flex w-full items-center justify-between bg-[#e8c78e] px-5 py-4 text-[11px] font-semibold uppercase tracking-[.16em] text-[#171513] transition hover:bg-[#f0d7a9]"><span>{t('addOrder')}</span><Plus size={16} /></button></div></div>
         </motion.div>
       </motion.div>
     </AnimatePresence>
@@ -533,15 +568,15 @@ function ApiBasketTray({ cart, locale, t, trayOpen, onToggle, onUpdate, mutation
   const cartCount = cart?.items.reduce((sum, line) => sum + line.quantity, 0) ?? 0;
   const subtotal = cart?.subtotal ?? 0;
   return (
-    <div className="fixed inset-x-3 bottom-3 z-40 lg:inset-x-auto lg:bottom-5 lg:start-1/2 lg:w-[min(680px,calc(100vw-80px))] lg:-translate-x-1/2" data-testid="menu-tray">
+    <motion.div initial={{ y: 170, scaleX: 0.72, scaleY: 1.25 }} animate={{ y: 0, scaleX: 1, scaleY: 1 }} exit={{ y: 170, transition: { duration: 0.28, ease: 'easeIn' } }} transition={{ type: 'spring', stiffness: 330, damping: 15, mass: 0.9 }} className="fixed inset-x-3 bottom-3 z-40 origin-bottom lg:inset-x-0 lg:bottom-5 lg:mx-auto lg:w-[min(680px,calc(100vw-80px))]" data-testid="menu-tray">
       {trayOpen && <div className="tray-panel mb-3 max-h-[58vh] overflow-y-auto border border-[#c98b5d]/40 bg-[#2a1714] p-4 text-left shadow-[0_18px_60px_rgba(38,14,10,.32)] sm:p-5" dir={locale === 'ar' ? 'rtl' : 'ltr'} data-testid="tray-panel">
         <div className="mb-2 flex items-center justify-between border-b border-[#edc9aa]/15 pb-3"><div><p className="font-mono-ui text-[11px] uppercase tracking-[.2em] text-[#dba16f]">{t('cartEyebrow')}</p><p className="mt-1 font-display text-2xl text-[#f3dfca]">{t('cartTitle')} <span className="font-mono-ui text-[10px] text-[#a98575]">· {cartCount}</span></p></div><button type="button" aria-label={t('trayClose')} onClick={onToggle} data-testid="button-tray-close" className="focus-ring text-[#dba16f]"><ChevronDown size={17} /></button></div>
         {mutationError && <p role="alert" data-testid="status-cart-mutation-error" className="border border-[#e8bd82]/30 bg-[#491511] px-3 py-2 text-xs text-[#f5d3b5]">{t('cartUpdateError')}</p>}
-        {cartError ? <div role="alert" data-testid="status-cart-error" className="py-8 text-center"><ShoppingBag className="mx-auto mb-3 text-[#dba16f]" size={24} /><p className="font-display text-2xl text-[#f3dfca]">{t('cartError')}</p></div> : !cart ? <div className="space-y-3 py-6"><div className="menu-skeleton h-14" /><div className="menu-skeleton h-14" /></div> : cart.items.length ? cart.items.map(({ item, quantity }) => <div key={item.id} className="flex items-center gap-3 border-b border-[#edc9aa]/10 py-3"><div className="h-12 w-12 shrink-0 overflow-hidden bg-[#5b2921]">{menuImage(item.imagePath) ? <img src={menuImage(item.imagePath)!} alt="" className="h-full w-full object-cover opacity-90" /> : <span className="block p-2 font-display text-xs text-[#f3dfca]">{itemName(item, locale)}</span>}</div><div className="min-w-0 flex-1"><div className="flex items-center justify-between gap-3"><p className="truncate font-display text-xl text-[#f3dfca]">{itemName(item, locale)}</p><span className="font-mono-ui text-[10px] text-[#e2aa79]">{formatPrice(item.price * quantity, locale)}</span></div><div className="mt-2 flex items-center gap-2"><button type="button" aria-label={`${t('decrease')} ${itemName(item, locale)}`} onClick={() => onUpdate(item.id, -1)} data-testid={`button-tray-decrease-${item.id}`} className="focus-ring border border-[#edc9aa]/25 p-2.5 text-[#dba16f]"><Minus size={14} /></button><span className="w-5 text-center font-mono-ui text-[10px] text-[#f3dfca]" data-testid={`text-tray-quantity-${item.id}`}>{quantity}</span><button type="button" aria-label={`${t('increase')} ${itemName(item, locale)}`} onClick={() => onUpdate(item.id, 1)} data-testid={`button-tray-increase-${item.id}`} className="focus-ring border border-[#edc9aa]/25 p-2.5 text-[#dba16f]"><Plus size={14} /></button></div></div></div>) : <div data-testid="empty-cart" className="py-8 text-center"><ShoppingBag className="mx-auto mb-3 text-[#dba16f]" size={24} /><p className="font-display text-2xl text-[#f3dfca]">{t('emptyNow')}</p><p className="mt-2 text-sm text-[#c39b83]">{t('emptySummary')}</p></div>}
+        {cartError ? <div role="alert" data-testid="status-cart-error" className="py-8 text-center"><ShoppingBag className="mx-auto mb-3 text-[#dba16f]" size={24} /><p className="font-display text-2xl text-[#f3dfca]">{t('cartError')}</p></div> : !cart ? <div className="space-y-3 py-6"><div className="menu-skeleton h-14" /><div className="menu-skeleton h-14" /></div> : cart.items.length ? cart.items.map(({ item, quantity }) => <div key={item.id} className="flex items-center gap-3 border-b border-[#edc9aa]/10 py-3"><div className="h-12 w-12 shrink-0 overflow-hidden bg-[#5b2921]">{menuImage(item.imagePath) ? <img src={menuImage(item.imagePath)!} alt="" className="h-full w-full object-cover opacity-90" /> : <span className="block p-2 font-display text-xs text-[#f3dfca]">{itemName(item, locale)}</span>}</div><div className="min-w-0 flex-1"><div className="flex items-center justify-between gap-3"><p className="truncate font-display text-xl text-[#f3dfca]">{itemName(item, locale)}</p><span className="whitespace-nowrap text-[1.05rem] font-bold text-[#f0bd8f]">{formatPrice(item.price * quantity, locale)}</span></div><div className="mt-2 flex items-center gap-2"><button type="button" aria-label={`${t('decrease')} ${itemName(item, locale)}`} onClick={() => onUpdate(item.id, -1)} data-testid={`button-tray-decrease-${item.id}`} className="focus-ring border border-[#edc9aa]/25 p-2.5 text-[#dba16f]"><Minus size={14} /></button><span className="w-5 text-center font-mono-ui text-[10px] text-[#f3dfca]" data-testid={`text-tray-quantity-${item.id}`}>{quantity}</span><button type="button" aria-label={`${t('increase')} ${itemName(item, locale)}`} onClick={() => onUpdate(item.id, 1)} data-testid={`button-tray-increase-${item.id}`} className="focus-ring border border-[#edc9aa]/25 p-2.5 text-[#dba16f]"><Plus size={14} /></button></div></div></div>) : <div data-testid="empty-cart" className="py-8 text-center"><ShoppingBag className="mx-auto mb-3 text-[#dba16f]" size={24} /><p className="font-display text-2xl text-[#f3dfca]">{t('emptyNow')}</p><p className="mt-2 text-sm text-[#c39b83]">{t('emptySummary')}</p></div>}
         {cartCount > 0 && <><div className="flex items-center justify-between border-t border-[#edc9aa]/15 pt-4 text-[#f3dfca]"><span className="font-mono-ui text-[11px] uppercase tracking-[.12em] text-[#c39b83]">{t('subtotal')}</span><span className="font-display text-2xl">{formatPrice(subtotal, locale)}</span></div><a href="/order" onClick={() => trackEvent('checkout_started', { method: 'website', item_count: cartCount, subtotal })} className="focus-ring mt-4 flex items-center justify-between bg-[#5d1d18] px-4 py-3 font-mono-ui text-[11px] font-bold uppercase tracking-[.12em] text-[#f8e4cc] transition hover:bg-[#7a2b20]" data-testid="tray-checkout-link"><span>{t('checkout')}</span><ArrowUpRight size={13} /></a></>}
       </div>}
-      <div className="flex items-center gap-2 border border-[#dba16f]/70 bg-[#dba16f] p-2 ps-3 text-[#2a1411] shadow-[0_12px_40px_rgba(0,0,0,.3)]" dir={locale === 'ar' ? 'rtl' : 'ltr'}><ShoppingBag size={15} strokeWidth={1.7} /><div className="min-w-0 flex-1"><p className="font-mono-ui text-[11px] font-bold uppercase sm:tracking-[.14em]">{cartCount ? `${cartCount} · ${t('cartTitle')}` : t('tableOpen')}</p>{cartCount > 0 && <p className="font-mono-ui text-[11px] text-[#663528]"><span className="hidden sm:inline">{t('estimatedSubtotal')} · </span>{formatPrice(subtotal, locale)}</p>}</div><button type="button" onClick={onToggle} data-testid="button-open-tray" aria-expanded={trayOpen} className="focus-ring flex items-center gap-1 border border-[#5c281d]/35 px-2.5 py-2 font-mono-ui text-[11px] uppercase tracking-[.12em]">{trayOpen ? t('trayClose') : t('trayOpen')} <ChevronDown size={12} className={trayOpen ? '' : 'rotate-180'} /></button><a href={cartCount ? '/order' : undefined} onClick={() => cartCount && trackEvent('checkout_started', { method: 'website', item_count: cartCount, subtotal })} aria-disabled={!cartCount} data-testid="button-tray-checkout" className={`focus-ring flex items-center gap-1 bg-[#5d1d18] px-2.5 py-2 font-mono-ui text-[11px] font-bold uppercase tracking-[.08em] text-[#f8e4cc] transition hover:bg-[#7a2b20] ${cartCount ? '' : 'pointer-events-none opacity-35'}`}><span>{t('checkout')}</span><ArrowUpRight size={12} /></a></div>
-    </div>
+      <div className="flex items-center gap-2 border border-[#dba16f]/70 bg-[#dba16f] p-2 ps-3 text-[#2a1411] shadow-[0_12px_40px_rgba(0,0,0,.3)]" dir={locale === 'ar' ? 'rtl' : 'ltr'}><motion.span key={cartCount} initial={{ rotate: -22, scale: 1.45 }} animate={{ rotate: 0, scale: 1 }} transition={{ type: 'spring', stiffness: 420, damping: 9 }}><ShoppingBag size={17} strokeWidth={1.7} /></motion.span><div className="min-w-0 flex-1"><p className="font-mono-ui text-[11px] font-bold uppercase sm:tracking-[.14em]">{cartCount ? `${cartCount} · ${t('cartTitle')}` : t('tableOpen')}</p>{cartCount > 0 && <p className="text-[15px] font-bold text-[#4a1f15]"><span className="hidden font-normal sm:inline">{t('estimatedSubtotal')} · </span>{formatPrice(subtotal, locale)}</p>}</div><button type="button" onClick={onToggle} data-testid="button-open-tray" aria-expanded={trayOpen} className="focus-ring flex items-center gap-1 border border-[#5c281d]/35 px-2.5 py-2 font-mono-ui text-[11px] uppercase tracking-[.12em]">{trayOpen ? t('trayClose') : t('trayOpen')} <ChevronDown size={12} className={trayOpen ? '' : 'rotate-180'} /></button><a href={cartCount ? '/order' : undefined} onClick={() => cartCount && trackEvent('checkout_started', { method: 'website', item_count: cartCount, subtotal })} aria-disabled={!cartCount} data-testid="button-tray-checkout" className={`focus-ring flex items-center gap-1 bg-[#5d1d18] px-2.5 py-2 font-mono-ui text-[11px] font-bold uppercase tracking-[.08em] text-[#f8e4cc] transition hover:bg-[#7a2b20] ${cartCount ? '' : 'pointer-events-none opacity-35'}`}><span>{t('checkout')}</span><ArrowUpRight size={12} /></a></div>
+    </motion.div>
   );
 }
 
@@ -563,11 +598,12 @@ function ReservationSection({ t, locale }: { t: Translate; locale: Locale }) {
             <div aria-hidden="true" className="reservation-mark">B.</div>
             <div className="relative z-[1]">
               <h2 id="reservation-heading" data-testid="text-reservation-heading" className="max-w-[430px] font-display text-[3.4rem] leading-[.88] tracking-[-.055em] sm:text-6xl md:text-7xl">{t('reservationHeading')}</h2>
-              <p className="mt-6 max-w-[360px] text-sm leading-relaxed text-[#f5eee2]/75">{t('reservationIntro')}</p>
+              <p className="mt-6 max-w-[360px] text-base leading-relaxed text-[#f5eee2]/85">{t('reservationIntro')}</p>
             </div>
-            <div className="relative z-[1] mt-10 border-t border-white/15 pt-5">
-              <p className="font-mono-ui text-[11px] uppercase tracking-[.13em] text-[#f2b46d]">{t('reservationUnavailable')}</p>
-              <p className="mt-2 max-w-sm text-xs leading-relaxed text-white/65">{t('reservationUnavailableText')}</p>
+            <img src={`${import.meta.env.BASE_URL}tour/window.webp`} alt="" loading="lazy" className="relative z-[1] mt-8 h-52 w-full object-cover object-bottom lg:h-auto lg:min-h-52 lg:flex-1 lg:basis-0" />
+            <div className="relative z-[1] mt-8">
+              <p className="font-mono-ui text-[11px] uppercase tracking-[.13em] text-[#f2b46d]">{t('reservationCallTitle')}</p>
+              <p className="mt-2 max-w-sm text-sm leading-relaxed text-white/80">{t('reservationCallText')}</p>
               <a href={`tel:${phoneNumber.replace(/\s/g, '')}`} onClick={() => trackEvent('reservation_call_intent', { location: 'section' })} data-testid="link-reservation-call" className="focus-ring mt-5 flex min-h-12 items-center justify-between gap-3 border border-[#f2c486]/70 bg-[#f2c486] px-4 py-3 text-[10px] font-bold uppercase tracking-[.13em] text-[#3b1510] transition-colors hover:bg-[#fff2df]">
                 <span>{t('reservationPhoneCta')}</span><span dir="ltr" className="whitespace-nowrap">{phoneNumber}</span><Phone size={15} aria-hidden="true" />
               </a>
@@ -576,13 +612,30 @@ function ReservationSection({ t, locale }: { t: Translate; locale: Locale }) {
           </aside>
           <div className="p-5 sm:p-8 md:p-10 lg:p-12">
             <div className="mb-6 flex items-end justify-between gap-4 border-b border-[#63372b]/20 pb-4">
-              <div><p className="max-w-xl text-sm leading-relaxed text-[#795f50]">{t('reservationFormNote')}</p></div>
+              <h3 className="font-display text-3xl leading-none">{t('reservationFormTitle')}</h3>
               <span aria-hidden="true" className="hidden h-9 w-9 shrink-0 rotate-45 border border-[#9b4f2b]/45 sm:block" />
             </div>
-            <form onSubmit={(event) => event.preventDefault()} aria-describedby="reservation-preview-note" className="grid grid-cols-1 gap-x-4 gap-y-4 sm:grid-cols-2">
-              <div className="sm:col-span-2"><label className={label} htmlFor="reservation-name">{t('reservationName')}</label><input className={fields} id="reservation-name" name="name" type="text" autoComplete="name" required data-testid="input-reservation-name" /></div>
+            <form onSubmit={(event) => {
+              event.preventDefault();
+              const form = event.currentTarget;
+              const value = (name: string) => String(new FormData(form).get(name) ?? '').trim();
+              const occasion = form.querySelector<HTMLSelectElement>('[name=occasion]')?.selectedOptions[0]?.text;
+              trackEvent('reservation_sent', { guests: guestCountValue });
+              const lines = [
+                t('reservationMessage'),
+                `${t('reservationName')}: ${value('name')}`,
+                `${t('reservationMobile')}: ${value('mobile')}`,
+                `${t('reservationDate')}: ${value('date')}`,
+                `${t('reservationTime')}: ${value('time')}`,
+                `${t('reservationGuests')}: ${value('guests')}`,
+                `${t('reservationTables')}: ${value('tables')}`,
+                occasion ? `${t('reservationOccasion')}: ${occasion}` : '',
+                value('notes') ? `${t('reservationNotes')}: ${value('notes')}` : '',
+              ].filter(Boolean);
+              window.location.assign(`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(lines.join('\n'))}`);
+            }} aria-describedby="reservation-preview-note" className="grid grid-cols-1 gap-x-4 gap-y-4 sm:grid-cols-2">
+              <div><label className={label} htmlFor="reservation-name">{t('reservationName')}</label><input className={fields} id="reservation-name" name="name" type="text" autoComplete="name" required data-testid="input-reservation-name" /></div>
               <div><label className={label} htmlFor="reservation-mobile">{t('reservationMobile')}</label><input className={fields} id="reservation-mobile" name="mobile" type="tel" autoComplete="tel" inputMode="tel" required data-testid="input-reservation-mobile" /></div>
-              <div><label className={label} htmlFor="reservation-email">{t('reservationEmail')}</label><input className={fields} id="reservation-email" name="email" type="email" autoComplete="email" required data-testid="input-reservation-email" /></div>
               <div><label className={label} htmlFor="reservation-date">{t('reservationDate')}</label><input className={fields} id="reservation-date" name="date" type="date" min={minDate} required data-testid="input-reservation-date" /></div>
               <div><label className={label} htmlFor="reservation-time">{t('reservationTime')}</label><input className={fields} id="reservation-time" name="time" type="time" required data-testid="input-reservation-time" /></div>
               <div>
@@ -645,11 +698,60 @@ function ReservationSection({ t, locale }: { t: Translate; locale: Locale }) {
               )}
               <div className="sm:col-span-2"><label className={label} htmlFor="reservation-notes">{t('reservationNotes')}</label><textarea className={`${fields} min-h-24 resize-y`} id="reservation-notes" name="notes" placeholder={t('reservationNotesHint')} data-testid="input-reservation-notes" /></div>
               <div className="sm:col-span-2">
-                <button type="button" disabled aria-disabled="true" data-testid="button-reservation-unavailable" className="w-full cursor-not-allowed border border-[#6b382c]/15 bg-[#d9cbb8] px-5 py-4 text-[10px] font-bold uppercase tracking-[.13em] text-[#705d50] opacity-80">{t('reservationUnavailable')}</button>
+                <button type="submit" data-testid="button-reservation-send" className="focus-ring flex min-h-14 w-full items-center justify-between gap-3 bg-[#5c1712] px-5 py-4 text-[13px] font-bold uppercase tracking-[.1em] text-[#fff2df] transition-colors hover:bg-[#7a2b20]"><span>{t('reservationSend')}</span><MessageCircle size={18} aria-hidden="true" /></button>
                 <p id="reservation-preview-note" data-testid="text-reservation-preview-note" className="mt-3 text-center text-[11px] leading-relaxed text-[#795f50]">{t('reservationFormNote')}</p>
               </div>
             </form>
           </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+const tourStops = ['Entrance', 'Hall', 'Table', 'Food', 'Celebration'];
+
+// The stage stays pinned while the page scrolls; each stretch of scroll is one stop.
+function RestaurantTour({ t, onReserve }: { t: Translate; onReserve: () => void }) {
+  const ref = useRef<HTMLElement>(null);
+  const [active, setActive] = useState(0);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] });
+  useMotionValueEvent(scrollYProgress, 'change', (progress) => setActive(Math.min(tourStops.length - 1, Math.floor(progress * tourStops.length))));
+  const goTo = (index: number) => {
+    const section = ref.current;
+    if (!section) return;
+    const top = section.getBoundingClientRect().top + window.scrollY;
+    window.scrollTo({ top: top + ((index + 0.5) / tourStops.length) * (section.offsetHeight - window.innerHeight), behavior: 'smooth' });
+  };
+
+  return (
+    <section ref={ref} id="tour" aria-labelledby="tour-heading" style={{ height: `${tourStops.length * 70 + 100}vh` }} className="relative bg-[#530f0c] text-[#fff2df]">
+      <div className="sticky top-0 mx-auto flex h-[100svh] max-w-[1440px] flex-col gap-5 px-5 pb-8 pt-[90px] md:px-10 lg:grid lg:grid-cols-[1fr_minmax(0,1.05fr)] lg:gap-16 lg:pb-12 lg:pt-[116px]">
+        <div className="contents lg:flex lg:flex-col lg:justify-between">
+          <div>
+            <h2 id="tour-heading" className="font-display text-[2.6rem] leading-[.95] tracking-[-.04em] lg:text-7xl">{t('tourTitle')}</h2>
+            <p className="mt-2 text-[15px] text-[#f3dfca]/85 lg:mt-4 lg:text-base">{t('tourHint')}</p>
+          </div>
+          <ol className="order-3 min-h-[7.5rem] lg:order-none lg:min-h-0">
+            {tourStops.map((stop, index) => (
+              <li key={stop} className={index === active ? '' : 'hidden lg:block'}>
+                <button type="button" onClick={() => goTo(index)} aria-current={index === active ? 'step' : undefined} data-testid={`button-tour-${stop.toLowerCase()}`} className={`focus-ring py-1.5 text-start font-display text-3xl leading-tight transition-colors duration-500 ${index === active ? 'text-[#f2c486]' : 'text-[#fff2df]/55 hover:text-[#fff2df]'}`}>{t(`tour${stop}`)}</button>
+                {index === active && <motion.p initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45 }} className="max-w-[420px] pb-3 text-base leading-relaxed text-[#fff2df]/90">{t(`tour${stop}Text`)}</motion.p>}
+              </li>
+            ))}
+          </ol>
+          <button type="button" onClick={onReserve} data-testid="button-tour-reserve" className="focus-ring hidden w-fit border border-[#f2c486] bg-[#f2c486] px-8 py-4 text-[.8rem] font-semibold uppercase tracking-[.2em] text-[#3b1510] transition-colors hover:bg-[#fff8ed] lg:block">{t('reserve')}</button>
+        </div>
+        <div className="relative order-2 min-h-0 flex-1 lg:order-none lg:h-full">
+          <span aria-hidden="true" className="absolute inset-0 hidden translate-x-4 translate-y-4 border border-[#f2c486]/45 lg:block" />
+          <div className="relative h-full overflow-hidden bg-[#3c0b09]">
+            {tourStops.map((stop, index) => (
+              <img key={stop} src={`${import.meta.env.BASE_URL}tour/${stop.toLowerCase()}.webp`} alt={t(`tour${stop}`)} aria-hidden={index !== active} loading="lazy" style={{ clipPath: index <= active ? 'inset(0)' : 'inset(100% 0 0 0)', transform: index === active ? 'none' : 'scale(1.08)' }} className="absolute inset-0 h-full w-full object-cover transition-[clip-path,transform] duration-[900ms] ease-[cubic-bezier(.22,1,.36,1)] motion-reduce:transition-none" />
+            ))}
+          </div>
+        </div>
+        <div aria-hidden="true" className="order-4 flex gap-2 lg:hidden">
+          {tourStops.map((stop, index) => <span key={stop} className={`h-0.5 flex-1 transition-colors duration-500 ${index <= active ? 'bg-[#f2c486]' : 'bg-white/20'}`} />)}
         </div>
       </div>
     </section>
@@ -708,15 +810,31 @@ function readBiancoCartId() {
   return created;
 }
 
+const viewKey = 'bianco-view';
+const navigationType = (performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined)?.type;
+const isArrival = navigationType === 'navigate' && !document.referrer.startsWith(window.location.origin);
+
+function readSavedView(): { y: number; category: string } | null {
+  if (navigationType !== 'reload' && navigationType !== 'back_forward') return null;
+  try {
+    return JSON.parse(window.sessionStorage.getItem(viewKey) ?? 'null');
+  } catch {
+    return null;
+  }
+}
+
 function Home() {
   const reactQueryClient = useQueryClient();
-  const [isLoading, setIsLoading] = useState(true);
+  const [location] = useLocation();
+  const [isLoading, setIsLoading] = useState(isArrival);
+  const [savedView] = useState(readSavedView);
+  const [isPlaced, setIsPlaced] = useState(!savedView);
   const [loadProgress, setLoadProgress] = useState(0);
   const [locale, setLocale] = useState<Locale>(() => new URLSearchParams(window.location.search).get('lang') === 'ar' || window.localStorage.getItem('bianco-locale') === 'ar' ? 'ar' : 'en');
   const [menuOpen, setMenuOpen] = useState(false);
   const [hasScrolled, setHasScrolled] = useState(() => window.scrollY > 12);
   const [trayOpen, setTrayOpen] = useState(false);
-  const [selectedCategory, setSelectedCategory] = useState<string>('all');
+  const [selectedCategory, setSelectedCategory] = useState<string>(savedView?.category ?? 'all');
   const [selectedProduct, setSelectedProduct] = useState<MenuItem | null>(null);
   const [menuEntered, setMenuEntered] = useState(false);
   const [cartId] = useState(readBiancoCartId);
@@ -732,6 +850,7 @@ function Home() {
   const visibleItems = activeCategory ? orderedItems(activeCategory) : [];
 
   useEffect(() => {
+    if (!isArrival) return;
     let progress = 0;
     let finishTimer: number | undefined;
     const progressTimer = window.setInterval(() => {
@@ -801,6 +920,35 @@ function Home() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
+  // Waits for the menu: it sets the page height, so scrolling earlier lands in the wrong place.
+  const menuSettled = !isLoading && !menuQuery.isLoading;
+  useLayoutEffect(() => {
+    if (!menuSettled) return;
+    if (savedView) {
+      window.history.scrollRestoration = 'manual';
+      window.scrollTo({ top: savedView.y, behavior: 'instant' });
+    } else {
+      document.getElementById(location === '/reserve' ? 'reserve' : window.location.hash.slice(1))?.scrollIntoView({ behavior: 'instant' });
+    }
+    setIsPlaced(true);
+  }, [menuSettled, savedView, location]);
+
+  // Never keep the page hidden for a slow menu.
+  useEffect(() => {
+    const timer = window.setTimeout(() => setIsPlaced(true), 1500);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  useEffect(() => {
+    const saveView = () => {
+      try {
+        window.sessionStorage.setItem(viewKey, JSON.stringify({ y: window.scrollY, category: selectedCategory }));
+      } catch { /* private mode: a refresh then starts at the top */ }
+    };
+    window.addEventListener('pagehide', saveView);
+    return () => window.removeEventListener('pagehide', saveView);
+  }, [selectedCategory]);
+
   const cart = cartQuery.data;
   const cartCount = cart?.items.reduce((sum, line) => sum + line.quantity, 0) ?? 0;
   const subtotal = cart?.subtotal ?? 0;
@@ -841,7 +989,7 @@ function Home() {
   return (
     <>
       <AnimatePresence>{isLoading && <LoadingScreen progress={loadProgress} />}</AnimatePresence>
-      <main dir={isArabic ? 'rtl' : 'ltr'} className={`grain min-h-[100dvh] bg-[#110d0c] text-[#f5eee2] ${isArabic ? 'locale-ar' : ''}`}>
+      <main dir={isArabic ? 'rtl' : 'ltr'} className={`grain min-h-[100dvh] bg-[#110d0c] text-[#f5eee2] ${isArabic ? 'locale-ar' : ''} ${isPlaced ? '' : 'invisible'}`}>
       <header data-scrolled={hasScrolled ? 'true' : 'false'} className="site-header fixed inset-x-0 top-0 z-40 border-b backdrop-blur-xl">
         <div dir="ltr" className="site-header-inner mx-auto flex h-[74px] max-w-[1440px] items-center justify-between px-5 md:px-10">
           <a href="#top" onClick={closeMenu} data-testid="link-logo" className="focus-ring flex items-center"><img src="/bianco-logo-transparent.png" alt="Bianco بيانكو" data-testid="img-logo-header" className="site-header-logo h-8 w-[112px] object-contain object-left" /></a>
@@ -878,18 +1026,17 @@ function Home() {
 
             <div className="quiet-hero-content relative flex flex-1 flex-col justify-end px-6 pb-14 pt-24 text-start sm:px-10 md:max-w-[760px] md:px-16 md:pb-20">
               <div dir="ltr" lang="it" className="w-fit">
-                <h1 data-testid="text-hero-heading" aria-label="Benvenuti" className="quiet-hero-serif quiet-hero-headline mt-0 w-fit text-[clamp(3.7rem,10vw,8.8rem)] font-normal leading-[.84] tracking-[-.045em] text-white">
+                <h1 data-testid="text-hero-heading" aria-label="Benvenuti" className="quiet-hero-serif quiet-hero-headline mt-0 w-fit font-normal leading-[.84] tracking-[-.045em] text-white">
                   Benvenuti
                 </h1>
                 <div aria-hidden="true" className="quiet-hero-diamonds mx-auto mt-7 flex w-fit items-center justify-center gap-4 md:mt-9">
                   <span className="quiet-hero-rule" /><span className="quiet-hero-diamond" /><span className="quiet-hero-diamond" /><span className="quiet-hero-diamond" /><span className="quiet-hero-rule" />
                 </div>
               </div>
-              <p data-testid="text-hero-description" className="quiet-hero-serif mt-6 max-w-[30rem] text-[1.05rem] leading-[1.55] text-white/85 md:mt-7 md:text-[1.22rem]">{t('heroDescription')}</p>
-              <p data-testid="text-hero-reservation-question" className="quiet-hero-serif mt-4 text-[1.05rem] italic text-white/90">{t('heroReservationQuestion')}</p>
-              <div className="mt-8 flex w-full flex-col items-stretch gap-4 sm:w-auto sm:flex-row sm:items-center sm:gap-7 md:mt-10">
-                <button type="button" onClick={() => openReservation('hero')} data-testid="button-hero-reserve" className="quiet-hero-cta focus-ring inline-flex w-full items-center justify-center gap-3 border border-white bg-black/20 px-10 py-4 text-[.7rem] uppercase tracking-[.28em] text-white backdrop-blur-[2px] sm:w-auto">{t('callForTable')}</button>
-                <a href={menuPath} onClick={() => trackEvent('order_started', { location: 'hero' })} data-testid="link-hero-order" className="quiet-hero-link focus-ring inline-flex items-center gap-2 py-2 text-[.7rem] uppercase tracking-[.28em] text-white/90">{t('viewMenu')} <ChevronRight size={13} strokeWidth={1.5} className="translate-y-px rotate-90" /></a>
+              <p data-testid="text-hero-description" className="quiet-hero-serif mt-5 max-w-[24rem] text-[1.12rem] leading-[1.5] text-white/90 md:mt-6 md:text-[1.22rem]">{t('heroDescription')}</p>
+              <div className="mt-8 flex w-full flex-col items-stretch gap-4 sm:w-auto sm:flex-row sm:items-center sm:gap-5 md:mt-9">
+                <a href={menuPath} onClick={() => trackEvent('order_started', { location: 'hero' })} data-testid="link-hero-order" className="quiet-hero-cta quiet-hero-cta-main focus-ring inline-flex w-full items-center justify-center gap-3 border px-8 py-4 text-[.8rem] font-semibold uppercase tracking-[.2em] sm:w-auto">{t('viewMenu')} <ChevronDown size={15} strokeWidth={1.8} /></a>
+                <button type="button" onClick={() => openReservation('hero')} data-testid="button-hero-reserve" className="quiet-hero-cta focus-ring inline-flex w-full items-center justify-center gap-3 border border-white/80 px-8 py-4 text-[.8rem] uppercase tracking-[.2em] text-white backdrop-blur-[2px] sm:w-auto">{t('callForTable')}</button>
               </div>
             </div>
 
@@ -915,6 +1062,11 @@ function Home() {
               <p className="mt-4 font-mono-ui text-[11px] uppercase tracking-[.16em] text-[#7d5a4b]">{t('prices')}</p>
             </motion.div>
           </motion.div>
+          <aside aria-labelledby="allergen-heading" data-testid="allergen-guide" className="border-b border-[#63372b]/20 py-8 text-[#5e3a2f]">
+            <h3 id="allergen-heading" className="font-display text-2xl leading-none text-[#351e19]">{t('allergenTitle')}</h3>
+            <p className="mb-6 mt-2 max-w-[640px] text-[15px] leading-relaxed">{t('allergenText')}</p>
+            <AllergenIcons list={Object.keys(allergens) as Allergen[]} locale={locale} large />
+          </aside>
           <div className="mt-8 grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-14">
             <div className="lg:sticky lg:top-24 lg:self-start">
               <nav className="menu-category-scroll flex gap-2 overflow-x-auto pb-2 lg:block lg:overflow-visible" role="tablist" aria-label={t('menu')}>
@@ -975,38 +1127,14 @@ function Home() {
         </div>
       </section>
 
-      <section id="why-bianco" aria-labelledby="why-bianco-heading" className="bg-[#530f0c] px-5 py-20 text-[#fff2df] md:px-10 md:py-28">
-        <div className="mx-auto grid max-w-[1440px] gap-12 lg:grid-cols-[.8fr_1.2fr] lg:items-center">
-          <div>
-            <h2 id="why-bianco-heading" className="max-w-[560px] font-display text-5xl leading-[.86] tracking-[-.05em] md:text-7xl">{t('trustTitle')}</h2>
-            <p className="mt-6 max-w-[440px] text-sm leading-relaxed text-[#f3dfca]/80 md:text-base">{t('trustIntro')}</p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <a href={menuPath} onClick={() => trackEvent('order_started', { location: 'trust_section' })} data-testid="link-trust-menu" className="focus-ring inline-flex min-h-12 items-center gap-3 bg-[#f2c486] px-5 py-3 text-[10px] font-bold uppercase tracking-[.14em] text-[#3b1510] transition hover:bg-[#fff2df]">{t('trustMenuCta')} <ArrowUpRight size={15} aria-hidden="true" /></a>
-              <a href={`tel:${phoneNumber.replace(/\s/g, '')}`} onClick={() => trackEvent('phone_order_intent', { location: 'trust_section' })} data-testid="link-trust-call" className="focus-ring inline-flex min-h-12 items-center gap-3 border border-[#f5eee2]/35 px-5 py-3 text-[10px] font-bold uppercase tracking-[.14em] text-[#fff2df] transition hover:border-[#f2c486] hover:text-[#f2c486]"><Phone size={14} aria-hidden="true" /> {t('trustCallCta')}</a>
-            </div>
-          </div>
-          <div className="grid gap-3 sm:grid-cols-3">
-            {[
-              { icon: BookOpenText, title: t('trustMenuTitle'), text: t('trustMenuText') },
-              { icon: MessageCircle, title: t('trustOrderTitle'), text: t('trustOrderText') },
-              { icon: Clock3, title: t('trustHoursTitle'), text: t('trustHoursText') },
-            ].map(({ icon: Icon, title, text }) => (
-              <article key={title} className="min-h-[220px] border border-[#f5eee2]/20 bg-[#fff2df]/[.04] p-5 md:p-6">
-                <span className="mb-8 flex h-11 w-11 items-center justify-center border border-[#f2c486]/55 text-[#f2c486]"><Icon size={19} strokeWidth={1.6} aria-hidden="true" /></span>
-                <h3 className="font-display text-2xl leading-none text-[#fff2df]">{title}</h3>
-                <p className="mt-4 text-sm leading-relaxed text-[#f3dfca]/75">{text}</p>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
+      <RestaurantTour t={t} onReserve={() => openReservation('tour')} />
 
       <ReservationSection t={t} locale={locale} />
       <footer className="bg-[#530f0c] px-5 py-14 md:px-10 md:py-20">
-        <div className="mx-auto max-w-[1440px]"><div className="flex flex-col justify-between gap-12 border-b border-[#f5eee2]/12 pb-12 md:flex-row md:items-end"><div><img src="/bianco-logo-transparent.png" alt="Bianco بيانكو" data-testid="img-logo-footer" className="h-12 w-[142px] object-contain object-start" /><p className="mt-6 max-w-[320px] font-display text-3xl leading-[.95] text-[#f2b46d]">{t('orderLoud')}<br />{t('eatWell')}</p></div><div className="flex flex-col items-start gap-4 text-[10px] uppercase tracking-[.15em] text-[#9c8f84] md:items-end"><a href={`https://wa.me/${whatsappNumber}`} target="_blank" rel="noreferrer" data-testid="link-footer-whatsapp" className="transition hover:text-[#f2b46d]">{t('whatsappKitchen')} <ArrowUpRight className="ms-1 inline" size={13} /></a><a href={`tel:${phoneNumber.replace(/\s/g, '')}`} data-testid="link-footer-phone" className="transition hover:text-[#f2b46d]">{t('call')} <span dir="ltr">{phoneNumber}</span></a><a href="https://www.instagram.com/" target="_blank" rel="noreferrer" data-testid="link-instagram" className="flex items-center gap-2 transition hover:text-[#f2b46d]"><Instagram size={14} /> {t('followRoom')}</a></div></div><div className="flex flex-col justify-between gap-3 pt-6 font-mono-ui text-[11px] uppercase tracking-[.16em] text-[#716760] md:flex-row"><span>بيانكو · Bianco · {t('madinah')}</span><span data-testid="text-footer-hours">{t('footerHours')}</span><span>© {new Date().getFullYear()} Bianco</span></div></div>
+        <div className="mx-auto max-w-[1440px]"><div className="flex flex-col justify-between gap-12 border-b border-[#f5eee2]/12 pb-12 md:flex-row md:items-end"><div><img src="/bianco-logo-transparent.png" alt="Bianco بيانكو" data-testid="img-logo-footer" className="h-12 w-[142px] object-contain object-start" /><p className="mt-6 max-w-[320px] font-display text-3xl leading-[.95] text-[#f2b46d]">{t('orderLoud')}<br />{t('eatWell')}</p></div><div className="flex flex-col items-start gap-4 text-[10px] uppercase tracking-[.15em] text-[#9c8f84] md:items-end"><a href={`https://wa.me/${whatsappNumber}`} target="_blank" rel="noreferrer" data-testid="link-footer-whatsapp" className="transition hover:text-[#f2b46d]">{t('whatsappKitchen')} <ArrowUpRight className="ms-1 inline" size={13} /></a><a href={`tel:${phoneNumber.replace(/\s/g, '')}`} data-testid="link-footer-phone" className="transition hover:text-[#f2b46d]">{t('call')} <span dir="ltr">{phoneNumber}</span></a><a href="https://www.instagram.com/bianco_ksa/" target="_blank" rel="noreferrer" data-testid="link-instagram" className="flex items-center gap-2 transition hover:text-[#f2b46d]"><Instagram size={14} /> {t('followRoom')}</a></div></div><div className="flex flex-col justify-between gap-3 pt-6 font-mono-ui text-[11px] uppercase tracking-[.16em] text-[#716760] md:flex-row"><span>بيانكو · Bianco · {t('madinah')}</span><span data-testid="text-footer-hours">{t('footerHours')}</span><span>© {new Date().getFullYear()} Bianco</span></div></div>
       </footer>
 
-       {menuEntered && <ApiBasketTray cart={cart} cartError={cartQuery.isError} locale={locale} t={t} trayOpen={trayOpen} onToggle={() => setTrayOpen((open) => !open)} onUpdate={updateQuantity} mutationError={cartMutationError || Boolean(putCart.error)} whatsappUrl={whatsappUrl} />}
+      <AnimatePresence>{menuEntered && <ApiBasketTray cart={cart} cartError={cartQuery.isError} locale={locale} t={t} trayOpen={trayOpen} onToggle={() => setTrayOpen((open) => !open)} onUpdate={updateQuantity} mutationError={cartMutationError || Boolean(putCart.error)} whatsappUrl={whatsappUrl} />}</AnimatePresence>
         <AnimatePresence>{selectedProduct && <ApiMenuDetailModal item={selectedProduct} category={menuCategories.find((category) => category.items.some((item) => item.id === selectedProduct.id))} onClose={() => setSelectedProduct(null)} onAdd={addToCart} locale={locale} t={t} />}</AnimatePresence>
      </main>
     </>
@@ -1161,7 +1289,7 @@ function OrderPage() {
                   <label className={labelClass}>{text.name}<input className={fieldClass} name="name" autoComplete="name" required /></label>
                   <label className={labelClass}>{text.phone}<input className={fieldClass} name="phone" type="tel" autoComplete="tel" inputMode="tel" required /></label>
                   {fulfillment === 'delivery' && <label className={`${labelClass} sm:col-span-2`}>{text.address}<textarea className={fieldClass} name="address" autoComplete="street-address" rows={3} required /></label>}
-                  <label className={`${labelClass} sm:col-span-2`}>{text.notes}<textarea className={fieldClass} name="notes" rows={2} /></label>
+                  <label className={`${labelClass} sm:col-span-2`}>{text.notes}<textarea className={fieldClass} name="notes" rows={2} placeholder={localeAr ? 'حساسية طعام أو طلبات خاصة' : 'Allergies or special requests'} /></label>
                 </div>
                 <div className="mt-7 border-t border-[#63372b]/15 pt-5">
                   <p className="flex items-center gap-2 font-mono-ui text-[10px] font-bold uppercase tracking-[.13em] text-[#6d4033]">{stripePromise ? <CreditCard size={15} /> : <MessageCircle size={15} />}{text.payment}</p>
@@ -1179,7 +1307,7 @@ function OrderPage() {
             <aside className="h-fit border border-[#63372b]/15 bg-[#fff9ef] p-5 md:p-7">
               <h2 className="font-display text-3xl">{text.summary}</h2>
               <div className="mt-5 divide-y divide-[#63372b]/15">
-                {cart.items.map(({ item, quantity }) => <div key={item.id} className="flex justify-between gap-4 py-4 text-sm"><span>{quantity} × {localeAr ? item.nameAr : item.nameEn}</span><span className="shrink-0 font-mono-ui text-[10px] text-[#8d4027]">{formatPrice(item.price * quantity, locale)}</span></div>)}
+                {cart.items.map(({ item, quantity }) => <div key={item.id} className="flex justify-between gap-4 py-4 text-sm"><span>{quantity} × {localeAr ? item.nameAr : item.nameEn}</span><span className="shrink-0 text-base font-bold text-[#8d4027]">{formatPrice(item.price * quantity, locale)}</span></div>)}
               </div>
               <div className="mt-3 flex justify-between border-t border-[#63372b]/15 pt-4 text-sm"><span>{text.subtotal}</span><span>{formatPrice(cart.subtotal, locale)}</span></div>
               <div className="mt-3 flex justify-between font-display text-2xl"><span>{text.total}</span><span>{formatPrice(cart.subtotal, locale)}</span></div>
@@ -1198,6 +1326,7 @@ function Router() {
       <Switch>
         <Route path="/order" component={OrderPage} />
         <Route path="/" component={Home} />
+        <Route path="/reserve" component={Home} />
         <Route component={NotFound} />
       </Switch>
     </RoutedErrorBoundary>
@@ -1214,7 +1343,7 @@ function App() {
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
         <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, '')}>
-          <Router />
+          <MotionConfig reducedMotion="user"><Router /></MotionConfig>
         </WouterRouter>
        <Toaster />
        </TooltipProvider>
