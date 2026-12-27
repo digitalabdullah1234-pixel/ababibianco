@@ -5,6 +5,18 @@ import {
   text,
 } from "drizzle-orm/pg-core";
 
+export type Allergen =
+  | "gluten"
+  | "milk"
+  | "egg"
+  | "nuts"
+  | "peanut"
+  | "sesame"
+  | "soy"
+  | "fish"
+  | "crustaceans"
+  | "molluscs";
+
 export const menuCategoriesTable = pgTable("menu_categories", {
   id: text("id").primaryKey(),
   titleEn: text("title_en").notNull(),
@@ -28,4 +40,6 @@ export const menuItemsTable = pgTable("menu_items", {
   featured: boolean("featured").notNull().default(false),
   sortOrder: integer("sort_order").notNull(),
   available: boolean("available").notNull().default(true),
+  // null: not checked yet. Empty: checked, none of the listed allergens.
+  allergens: text("allergens").array().$type<Allergen[]>(),
 });
