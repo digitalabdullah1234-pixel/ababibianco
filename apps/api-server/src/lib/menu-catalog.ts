@@ -1,4 +1,4 @@
-import { GetMenuResponse, type MenuResponse } from "@workspace/api-zod";
+import { GetMenuResponse, type MenuItemAllergensItem, type MenuResponse } from "@workspace/api-zod";
 import {
   db,
   menuCategoriesTable,
@@ -491,12 +491,47 @@ const categoryRows = catalog.map(
   }),
 );
 
+// Drafted from the printed menu: the kitchen must confirm every line. Staff edit it in the admin.
+// A dish that is not listed shows "ask our team"; [] means it has none of the listed allergens.
+const startingAllergens: Record<string, MenuItemAllergensItem[]> = {
+  "arancini": ["gluten", "milk", "egg"],
+  "chili-shrimp": ["crustaceans"],
+  "mushroom-soup": ["milk"],
+  "pumpkin-soup": ["milk"],
+  "burrata-salad": ["milk"],
+  "portobello-shrimp-salad": ["crustaceans"],
+  "margherita-pizza": ["gluten", "milk"],
+  "diavola-pizza": ["gluten", "milk"],
+  "beef-bianco-pizza": ["gluten", "milk", "nuts"],
+  "chicken-polo-pizza": ["gluten", "milk"],
+  "truffle-pizza": ["gluten", "milk"],
+  "pesto-pizza": ["gluten", "milk", "nuts"],
+  "seafood-spaghetti": ["gluten", "fish", "crustaceans", "molluscs"],
+  "penne-rose": ["gluten", "milk"],
+  "rigatoni-pesto": ["gluten", "milk", "nuts"],
+  "funghi-risotto": ["milk"],
+  "truffle-fettuccine": ["gluten", "milk", "egg"],
+  "beef-bianco": ["milk"],
+  "grilled-salmon": ["fish", "milk"],
+  "chicken-pesto-roulade": ["milk", "nuts"],
+  "tiramisu": ["gluten", "milk", "egg"],
+  "flat-white": ["milk"],
+  "orange-juice": [],
+  "coffee-americano": [],
+  "iced-americano": [],
+  "soft-drinks": [],
+  "water": [],
+  "mineral-water": [],
+  "carbonated-water": [],
+};
+
 const itemRows = catalog.flatMap(({ id: categoryId, items }) =>
   items.map((item, sortOrder) => ({
     ...item,
     categoryId,
     sortOrder,
     featured: item.featured ?? false,
+    allergens: startingAllergens[item.id] ?? null,
     available: true,
   })),
 );
