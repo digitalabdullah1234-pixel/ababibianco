@@ -33,6 +33,7 @@ async function readMenuFromDatabase() {
         featured: menuItemsTable.featured,
         sortOrder: menuItemsTable.sortOrder,
         available: menuItemsTable.available,
+        allergens: menuItemsTable.allergens,
       })
       .from(menuItemsTable)
       .where(eq(menuItemsTable.available, true))

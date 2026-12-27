@@ -37,6 +37,7 @@ async function readCart(cartId: string) {
         featured: menuItemsTable.featured,
         sortOrder: menuItemsTable.sortOrder,
         available: menuItemsTable.available,
+        allergens: menuItemsTable.allergens,
       },
     })
     .from(menuCartItemsTable)

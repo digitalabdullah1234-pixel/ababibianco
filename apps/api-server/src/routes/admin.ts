@@ -36,7 +36,7 @@ const cookieOptions = (req: Request) => ({
   httpOnly: true,
   sameSite: "strict" as const,
   // Not read from proxy headers: Cloudflare reaches this server over plain HTTP.
-  secure: req.hostname !== "localhost" && req.hostname !== "127.0.0.1",
+  secure: !req.hostname.endsWith("localhost") && req.hostname !== "127.0.0.1",
   path: "/api/admin",
 });
 
