@@ -52,6 +52,386 @@ export const GetMenuResponse = zod.object({
 
 
 /**
+ * @summary Offers running today
+ */
+export const getOffersResponseOffersItemTitleEnMax = 120;
+
+export const getOffersResponseOffersItemTitleArMax = 120;
+
+export const getOffersResponseOffersItemDetailsEnMax = 600;
+
+export const getOffersResponseOffersItemDetailsArMax = 600;
+
+export const getOffersResponseOffersItemPriceMax = 100000;
+
+export const getOffersResponseOffersItemImagePathRegExp = new RegExp('^(api/images/[0-9a-f-]{36}|menu-dishes/[A-Za-z0-9_.-]+)$');
+export const getOffersResponseOffersItemStartsOnRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const getOffersResponseOffersItemEndsOnRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+
+
+export const GetOffersResponse = zod.object({
+  "offers": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "titleEn": zod.string().min(1).max(getOffersResponseOffersItemTitleEnMax),
+  "titleAr": zod.string().min(1).max(getOffersResponseOffersItemTitleArMax),
+  "detailsEn": zod.string().max(getOffersResponseOffersItemDetailsEnMax),
+  "detailsAr": zod.string().max(getOffersResponseOffersItemDetailsArMax),
+  "price": zod.number().int().min(1).max(getOffersResponseOffersItemPriceMax).nullable(),
+  "imagePath": zod.string().regex(getOffersResponseOffersItemImagePathRegExp).nullable().describe('A photo uploaded in the admin, or one that ships with the site'),
+  "startsOn": zod.string().regex(getOffersResponseOffersItemStartsOnRegExp).nullable(),
+  "endsOn": zod.string().regex(getOffersResponseOffersItemEndsOnRegExp).nullable(),
+  "active": zod.boolean()
+}))
+})
+
+
+/**
+ * @summary Whether this browser is signed in
+ */
+export const GetAdminSessionResponse = zod.object({
+  "signedIn": zod.boolean(),
+  "configured": zod.boolean()
+})
+
+
+/**
+ * @summary Sign in with the admin password
+ */
+export const adminLoginBodyPasswordMax = 200;
+
+
+
+export const AdminLoginBody = zod.object({
+  "password": zod.string().min(1).max(adminLoginBodyPasswordMax)
+})
+
+export const AdminLoginResponse = zod.object({
+  "signedIn": zod.boolean(),
+  "configured": zod.boolean()
+})
+
+
+/**
+ * @summary Sign out
+ */
+export const AdminLogoutResponse = zod.object({
+  "signedIn": zod.boolean(),
+  "configured": zod.boolean()
+})
+
+
+/**
+ * @summary Every offer, shown or not
+ */
+export const getAdminOffersResponseOffersItemTitleEnMax = 120;
+
+export const getAdminOffersResponseOffersItemTitleArMax = 120;
+
+export const getAdminOffersResponseOffersItemDetailsEnMax = 600;
+
+export const getAdminOffersResponseOffersItemDetailsArMax = 600;
+
+export const getAdminOffersResponseOffersItemPriceMax = 100000;
+
+export const getAdminOffersResponseOffersItemImagePathRegExp = new RegExp('^(api/images/[0-9a-f-]{36}|menu-dishes/[A-Za-z0-9_.-]+)$');
+export const getAdminOffersResponseOffersItemStartsOnRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const getAdminOffersResponseOffersItemEndsOnRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+
+
+export const GetAdminOffersResponse = zod.object({
+  "offers": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "titleEn": zod.string().min(1).max(getAdminOffersResponseOffersItemTitleEnMax),
+  "titleAr": zod.string().min(1).max(getAdminOffersResponseOffersItemTitleArMax),
+  "detailsEn": zod.string().max(getAdminOffersResponseOffersItemDetailsEnMax),
+  "detailsAr": zod.string().max(getAdminOffersResponseOffersItemDetailsArMax),
+  "price": zod.number().int().min(1).max(getAdminOffersResponseOffersItemPriceMax).nullable(),
+  "imagePath": zod.string().regex(getAdminOffersResponseOffersItemImagePathRegExp).nullable().describe('A photo uploaded in the admin, or one that ships with the site'),
+  "startsOn": zod.string().regex(getAdminOffersResponseOffersItemStartsOnRegExp).nullable(),
+  "endsOn": zod.string().regex(getAdminOffersResponseOffersItemEndsOnRegExp).nullable(),
+  "active": zod.boolean()
+}))
+})
+
+
+/**
+ * @summary Add an offer
+ */
+export const createOfferBodyTitleEnMax = 120;
+
+export const createOfferBodyTitleArMax = 120;
+
+export const createOfferBodyDetailsEnMax = 600;
+
+export const createOfferBodyDetailsArMax = 600;
+
+export const createOfferBodyPriceMax = 100000;
+
+export const createOfferBodyImagePathRegExp = new RegExp('^(api/images/[0-9a-f-]{36}|menu-dishes/[A-Za-z0-9_.-]+)$');
+export const createOfferBodyStartsOnRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const createOfferBodyEndsOnRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+
+
+export const CreateOfferBody = zod.object({
+  "titleEn": zod.string().min(1).max(createOfferBodyTitleEnMax),
+  "titleAr": zod.string().min(1).max(createOfferBodyTitleArMax),
+  "detailsEn": zod.string().max(createOfferBodyDetailsEnMax),
+  "detailsAr": zod.string().max(createOfferBodyDetailsArMax),
+  "price": zod.number().int().min(1).max(createOfferBodyPriceMax).nullable(),
+  "imagePath": zod.string().regex(createOfferBodyImagePathRegExp).nullable().describe('A photo uploaded in the admin, or one that ships with the site'),
+  "startsOn": zod.string().regex(createOfferBodyStartsOnRegExp).nullable(),
+  "endsOn": zod.string().regex(createOfferBodyEndsOnRegExp).nullable(),
+  "active": zod.boolean()
+})
+
+export const createOfferResponseTitleEnMax = 120;
+
+export const createOfferResponseTitleArMax = 120;
+
+export const createOfferResponseDetailsEnMax = 600;
+
+export const createOfferResponseDetailsArMax = 600;
+
+export const createOfferResponsePriceMax = 100000;
+
+export const createOfferResponseImagePathRegExp = new RegExp('^(api/images/[0-9a-f-]{36}|menu-dishes/[A-Za-z0-9_.-]+)$');
+export const createOfferResponseStartsOnRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const createOfferResponseEndsOnRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+
+
+export const CreateOfferResponse = zod.object({
+  "id": zod.string().uuid(),
+  "titleEn": zod.string().min(1).max(createOfferResponseTitleEnMax),
+  "titleAr": zod.string().min(1).max(createOfferResponseTitleArMax),
+  "detailsEn": zod.string().max(createOfferResponseDetailsEnMax),
+  "detailsAr": zod.string().max(createOfferResponseDetailsArMax),
+  "price": zod.number().int().min(1).max(createOfferResponsePriceMax).nullable(),
+  "imagePath": zod.string().regex(createOfferResponseImagePathRegExp).nullable().describe('A photo uploaded in the admin, or one that ships with the site'),
+  "startsOn": zod.string().regex(createOfferResponseStartsOnRegExp).nullable(),
+  "endsOn": zod.string().regex(createOfferResponseEndsOnRegExp).nullable(),
+  "active": zod.boolean()
+})
+
+
+/**
+ * @summary Change an offer
+ */
+export const UpdateOfferParams = zod.object({
+  "offerId": zod.coerce.string().uuid()
+})
+
+export const updateOfferBodyTitleEnMax = 120;
+
+export const updateOfferBodyTitleArMax = 120;
+
+export const updateOfferBodyDetailsEnMax = 600;
+
+export const updateOfferBodyDetailsArMax = 600;
+
+export const updateOfferBodyPriceMax = 100000;
+
+export const updateOfferBodyImagePathRegExp = new RegExp('^(api/images/[0-9a-f-]{36}|menu-dishes/[A-Za-z0-9_.-]+)$');
+export const updateOfferBodyStartsOnRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const updateOfferBodyEndsOnRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+
+
+export const UpdateOfferBody = zod.object({
+  "titleEn": zod.string().min(1).max(updateOfferBodyTitleEnMax),
+  "titleAr": zod.string().min(1).max(updateOfferBodyTitleArMax),
+  "detailsEn": zod.string().max(updateOfferBodyDetailsEnMax),
+  "detailsAr": zod.string().max(updateOfferBodyDetailsArMax),
+  "price": zod.number().int().min(1).max(updateOfferBodyPriceMax).nullable(),
+  "imagePath": zod.string().regex(updateOfferBodyImagePathRegExp).nullable().describe('A photo uploaded in the admin, or one that ships with the site'),
+  "startsOn": zod.string().regex(updateOfferBodyStartsOnRegExp).nullable(),
+  "endsOn": zod.string().regex(updateOfferBodyEndsOnRegExp).nullable(),
+  "active": zod.boolean()
+})
+
+export const updateOfferResponseTitleEnMax = 120;
+
+export const updateOfferResponseTitleArMax = 120;
+
+export const updateOfferResponseDetailsEnMax = 600;
+
+export const updateOfferResponseDetailsArMax = 600;
+
+export const updateOfferResponsePriceMax = 100000;
+
+export const updateOfferResponseImagePathRegExp = new RegExp('^(api/images/[0-9a-f-]{36}|menu-dishes/[A-Za-z0-9_.-]+)$');
+export const updateOfferResponseStartsOnRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const updateOfferResponseEndsOnRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+
+
+export const UpdateOfferResponse = zod.object({
+  "id": zod.string().uuid(),
+  "titleEn": zod.string().min(1).max(updateOfferResponseTitleEnMax),
+  "titleAr": zod.string().min(1).max(updateOfferResponseTitleArMax),
+  "detailsEn": zod.string().max(updateOfferResponseDetailsEnMax),
+  "detailsAr": zod.string().max(updateOfferResponseDetailsArMax),
+  "price": zod.number().int().min(1).max(updateOfferResponsePriceMax).nullable(),
+  "imagePath": zod.string().regex(updateOfferResponseImagePathRegExp).nullable().describe('A photo uploaded in the admin, or one that ships with the site'),
+  "startsOn": zod.string().regex(updateOfferResponseStartsOnRegExp).nullable(),
+  "endsOn": zod.string().regex(updateOfferResponseEndsOnRegExp).nullable(),
+  "active": zod.boolean()
+})
+
+
+/**
+ * @summary Delete an offer
+ */
+export const DeleteOfferParams = zod.object({
+  "offerId": zod.coerce.string().uuid()
+})
+
+export const DeleteOfferResponse = zod.void()
+
+
+/**
+ * @summary The menu including hidden dishes
+ */
+export const getAdminMenuResponseCategoriesItemItemsItemPriceMin = 0;
+
+export const getAdminMenuResponseCategoriesItemItemsItemCaloriesMin = 0;
+
+
+
+export const GetAdminMenuResponse = zod.object({
+  "categories": zod.array(zod.object({
+  "id": zod.string(),
+  "titleEn": zod.string(),
+  "titleAr": zod.string(),
+  "sortOrder": zod.number().int(),
+  "items": zod.array(zod.object({
+  "id": zod.string(),
+  "categoryId": zod.string(),
+  "nameEn": zod.string(),
+  "nameAr": zod.string(),
+  "descriptionEn": zod.string(),
+  "descriptionAr": zod.string(),
+  "price": zod.number().min(getAdminMenuResponseCategoriesItemItemsItemPriceMin),
+  "calories": zod.number().int().min(getAdminMenuResponseCategoriesItemItemsItemCaloriesMin).nullable(),
+  "imagePath": zod.string().nullable(),
+  "featured": zod.boolean(),
+  "sortOrder": zod.number().int(),
+  "available": zod.boolean()
+}))
+}))
+})
+
+
+/**
+ * @summary Add a dish
+ */
+export const createMenuItemBodyNameEnMax = 120;
+
+export const createMenuItemBodyNameArMax = 120;
+
+export const createMenuItemBodyDescriptionEnMax = 600;
+
+export const createMenuItemBodyDescriptionArMax = 600;
+
+export const createMenuItemBodyPriceMax = 100000;
+
+export const createMenuItemBodyCaloriesMin = 0;
+export const createMenuItemBodyCaloriesMax = 20000;
+
+export const createMenuItemBodyImagePathRegExp = new RegExp('^(api/images/[0-9a-f-]{36}|menu-dishes/[A-Za-z0-9_.-]+)$');
+
+
+export const CreateMenuItemBody = zod.object({
+  "categoryId": zod.string(),
+  "nameEn": zod.string().min(1).max(createMenuItemBodyNameEnMax),
+  "nameAr": zod.string().min(1).max(createMenuItemBodyNameArMax),
+  "descriptionEn": zod.string().max(createMenuItemBodyDescriptionEnMax),
+  "descriptionAr": zod.string().max(createMenuItemBodyDescriptionArMax),
+  "price": zod.number().int().min(1).max(createMenuItemBodyPriceMax),
+  "calories": zod.number().int().min(createMenuItemBodyCaloriesMin).max(createMenuItemBodyCaloriesMax).nullable(),
+  "imagePath": zod.string().regex(createMenuItemBodyImagePathRegExp).nullable().describe('A photo uploaded in the admin, or one that ships with the site'),
+  "featured": zod.boolean(),
+  "available": zod.boolean()
+})
+
+export const createMenuItemResponsePriceMin = 0;
+
+export const createMenuItemResponseCaloriesMin = 0;
+
+
+
+export const CreateMenuItemResponse = zod.object({
+  "id": zod.string(),
+  "categoryId": zod.string(),
+  "nameEn": zod.string(),
+  "nameAr": zod.string(),
+  "descriptionEn": zod.string(),
+  "descriptionAr": zod.string(),
+  "price": zod.number().min(createMenuItemResponsePriceMin),
+  "calories": zod.number().int().min(createMenuItemResponseCaloriesMin).nullable(),
+  "imagePath": zod.string().nullable(),
+  "featured": zod.boolean(),
+  "sortOrder": zod.number().int(),
+  "available": zod.boolean()
+})
+
+
+/**
+ * @summary Change a dish
+ */
+export const UpdateMenuItemParams = zod.object({
+  "itemId": zod.coerce.string()
+})
+
+export const updateMenuItemBodyNameEnMax = 120;
+
+export const updateMenuItemBodyNameArMax = 120;
+
+export const updateMenuItemBodyDescriptionEnMax = 600;
+
+export const updateMenuItemBodyDescriptionArMax = 600;
+
+export const updateMenuItemBodyPriceMax = 100000;
+
+export const updateMenuItemBodyCaloriesMin = 0;
+export const updateMenuItemBodyCaloriesMax = 20000;
+
+export const updateMenuItemBodyImagePathRegExp = new RegExp('^(api/images/[0-9a-f-]{36}|menu-dishes/[A-Za-z0-9_.-]+)$');
+
+
+export const UpdateMenuItemBody = zod.object({
+  "categoryId": zod.string(),
+  "nameEn": zod.string().min(1).max(updateMenuItemBodyNameEnMax),
+  "nameAr": zod.string().min(1).max(updateMenuItemBodyNameArMax),
+  "descriptionEn": zod.string().max(updateMenuItemBodyDescriptionEnMax),
+  "descriptionAr": zod.string().max(updateMenuItemBodyDescriptionArMax),
+  "price": zod.number().int().min(1).max(updateMenuItemBodyPriceMax),
+  "calories": zod.number().int().min(updateMenuItemBodyCaloriesMin).max(updateMenuItemBodyCaloriesMax).nullable(),
+  "imagePath": zod.string().regex(updateMenuItemBodyImagePathRegExp).nullable().describe('A photo uploaded in the admin, or one that ships with the site'),
+  "featured": zod.boolean(),
+  "available": zod.boolean()
+})
+
+export const updateMenuItemResponsePriceMin = 0;
+
+export const updateMenuItemResponseCaloriesMin = 0;
+
+
+
+export const UpdateMenuItemResponse = zod.object({
+  "id": zod.string(),
+  "categoryId": zod.string(),
+  "nameEn": zod.string(),
+  "nameAr": zod.string(),
+  "descriptionEn": zod.string(),
+  "descriptionAr": zod.string(),
+  "price": zod.number().min(updateMenuItemResponsePriceMin),
+  "calories": zod.number().int().min(updateMenuItemResponseCaloriesMin).nullable(),
+  "imagePath": zod.string().nullable(),
+  "featured": zod.boolean(),
+  "sortOrder": zod.number().int(),
+  "available": zod.boolean()
+})
+
+
+/**
  * @summary Get a guest cart
  */
 export const GetCartParams = zod.object({
