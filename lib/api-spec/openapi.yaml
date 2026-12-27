@@ -12,6 +12,10 @@ tags:
     description: Health operations
   - name: menu
     description: Public menu and guest cart operations
+  - name: offers
+    description: Public offers
+  - name: admin
+    description: Restaurant staff only
 paths:
   /healthz:
     get:
@@ -39,6 +43,209 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/MenuResponse"
+  /offers:
+    get:
+      operationId: getOffers
+      tags: [offers]
+      summary: Offers running today
+      responses:
+        "200":
+          description: Current offers
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OfferList"
+  /admin/session:
+    get:
+      operationId: getAdminSession
+      tags: [admin]
+      summary: Whether this browser is signed in
+      responses:
+        "200":
+          description: Session state
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminSession"
+  /admin/login:
+    post:
+      operationId: adminLogin
+      tags: [admin]
+      summary: Sign in with the admin password
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminLoginInput"
+      responses:
+        "200":
+          description: Signed in
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminSession"
+        "401":
+          description: Wrong password
+        "429":
+          description: Too many attempts
+        "503":
+          description: No admin password is configured
+  /admin/logout:
+    post:
+      operationId: adminLogout
+      tags: [admin]
+      summary: Sign out
+      responses:
+        "200":
+          description: Signed out
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminSession"
+  /admin/offers:
+    get:
+      operationId: getAdminOffers
+      tags: [admin]
+      summary: Every offer, shown or not
+      responses:
+        "200":
+          description: All offers
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OfferList"
+        "401":
+          description: Not signed in
+    post:
+      operationId: createOffer
+      tags: [admin]
+      summary: Add an offer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OfferInput"
+      responses:
+        "201":
+          description: Saved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Offer"
+        "400":
+          description: Invalid data
+        "401":
+          description: Not signed in
+  /admin/offers/{offerId}:
+    parameters:
+      - name: offerId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    put:
+      operationId: updateOffer
+      tags: [admin]
+      summary: Change an offer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OfferInput"
+      responses:
+        "200":
+          description: Saved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Offer"
+        "400":
+          description: Invalid data
+        "401":
+          description: Not signed in
+        "404":
+          description: Not found
+    delete:
+      operationId: deleteOffer
+      tags: [admin]
+      summary: Delete an offer
+      responses:
+        "204":
+          description: Deleted
+        "401":
+          description: Not signed in
+        "404":
+          description: Not found
+  /admin/menu:
+    get:
+      operationId: getAdminMenu
+      tags: [admin]
+      summary: The menu including hidden dishes
+      responses:
+        "200":
+          description: Full menu
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MenuResponse"
+        "401":
+          description: Not signed in
+  /admin/menu-items:
+    post:
+      operationId: createMenuItem
+      tags: [admin]
+      summary: Add a dish
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MenuItemInput"
+      responses:
+        "201":
+          description: Saved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MenuItem"
+        "400":
+          description: Invalid data
+        "401":
+          description: Not signed in
+  /admin/menu-items/{itemId}:
+    parameters:
+      - name: itemId
+        in: path
+        required: true
+        schema:
+          type: string
+    put:
+      operationId: updateMenuItem
+      tags: [admin]
+      summary: Change a dish
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MenuItemInput"
+      responses:
+        "200":
+          description: Saved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MenuItem"
+        "400":
+          description: Invalid data
+        "401":
+          description: Not signed in
+        "404":
+          description: Not found
   /carts/{cartId}:
     parameters:
       - name: cartId
@@ -203,6 +410,137 @@ components:
           type: boolean
         sortOrder:
           type: integer
+        available:
+          type: boolean
+    OfferInput:
+      type: object
+      required: [titleEn, titleAr, detailsEn, detailsAr, price, imagePath, startsOn, endsOn, active]
+      properties:
+        titleEn:
+          type: string
+          minLength: 1
+          maxLength: 120
+        titleAr:
+          type: string
+          minLength: 1
+          maxLength: 120
+        detailsEn:
+          type: string
+          maxLength: 600
+        detailsAr:
+          type: string
+          maxLength: 600
+        price:
+          type: [integer, "null"]
+          minimum: 1
+          maximum: 100000
+        imagePath:
+          description: A photo uploaded in the admin, or one that ships with the site
+          type: [string, "null"]
+          pattern: '^(api/images/[0-9a-f-]{36}|menu-dishes/[A-Za-z0-9_.-]+)$'
+        startsOn:
+          type: [string, "null"]
+          pattern: '^\d{4}-\d{2}-\d{2}$'
+        endsOn:
+          type: [string, "null"]
+          pattern: '^\d{4}-\d{2}-\d{2}$'
+        active:
+          type: boolean
+    Offer:
+      type: object
+      required: [id, titleEn, titleAr, detailsEn, detailsAr, price, imagePath, startsOn, endsOn, active]
+      properties:
+        id:
+          type: string
+          format: uuid
+        titleEn:
+          type: string
+          minLength: 1
+          maxLength: 120
+        titleAr:
+          type: string
+          minLength: 1
+          maxLength: 120
+        detailsEn:
+          type: string
+          maxLength: 600
+        detailsAr:
+          type: string
+          maxLength: 600
+        price:
+          type: [integer, "null"]
+          minimum: 1
+          maximum: 100000
+        imagePath:
+          description: A photo uploaded in the admin, or one that ships with the site
+          type: [string, "null"]
+          pattern: '^(api/images/[0-9a-f-]{36}|menu-dishes/[A-Za-z0-9_.-]+)$'
+        startsOn:
+          type: [string, "null"]
+          pattern: '^\d{4}-\d{2}-\d{2}$'
+        endsOn:
+          type: [string, "null"]
+          pattern: '^\d{4}-\d{2}-\d{2}$'
+        active:
+          type: boolean
+    OfferList:
+      type: object
+      required: [offers]
+      properties:
+        offers:
+          type: array
+          items:
+            $ref: "#/components/schemas/Offer"
+    AdminSession:
+      type: object
+      required: [signedIn, configured]
+      properties:
+        signedIn:
+          type: boolean
+        configured:
+          type: boolean
+    AdminLoginInput:
+      type: object
+      required: [password]
+      properties:
+        password:
+          type: string
+          minLength: 1
+          maxLength: 200
+    MenuItemInput:
+      type: object
+      required: [categoryId, nameEn, nameAr, descriptionEn, descriptionAr, price, calories, imagePath, featured, available]
+      properties:
+        categoryId:
+          type: string
+        nameEn:
+          type: string
+          minLength: 1
+          maxLength: 120
+        nameAr:
+          type: string
+          minLength: 1
+          maxLength: 120
+        descriptionEn:
+          type: string
+          maxLength: 600
+        descriptionAr:
+          type: string
+          maxLength: 600
+        price:
+          type: integer
+          minimum: 1
+          maximum: 100000
+        calories:
+          type: [integer, "null"]
+          minimum: 0
+          maximum: 20000
+        imagePath:
+          description: A photo uploaded in the admin, or one that ships with the site
+          type: [string, "null"]
+          pattern: '^(api/images/[0-9a-f-]{36}|menu-dishes/[A-Za-z0-9_.-]+)$'
+        featured:
+          type: boolean
         available:
           type: boolean
     CartUpdateRequest:
