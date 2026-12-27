@@ -4,6 +4,13 @@
 @plugin "@tailwindcss/typography";
 @custom-variant dark (&:is(.dark *));
 
+/* Bianco: oxblood and gold from the printed menu, cream from the napkins. */
+@theme {
+  --color-oxblood: #530f0c; --color-oxblood-deep: #3c0b09; --color-night: #240a08;
+  --color-cream: #f1e5d2; --color-paper: #faf3e6; --color-gold: #f2c486;
+  --color-ink: #351e19; --color-soft: #67473c; --color-copper: #8c4028; --color-line: rgb(99 55 43 / .2);
+}
+
 @theme inline {
   --color-background: hsl(var(--background)); --color-foreground: hsl(var(--foreground)); --color-border: hsl(var(--border)); --color-input: hsl(var(--input)); --color-ring: hsl(var(--ring));
   --color-card: hsl(var(--card)); --color-card-foreground: hsl(var(--card-foreground)); --color-card-border: hsl(var(--card-border));
@@ -231,7 +238,7 @@ body { background: #110d0c; }
 .site-header-reserve::after { content: ''; position: absolute; inset: 0; transform: translateX(-110%); background: rgba(255,255,255,.15); transition: transform .45s cubic-bezier(.22,1,.36,1); }
 .site-header-reserve:hover::after { transform: translateX(0); }
 .quiet-hero { background: #530f0c; }
-.quiet-hero::before { content: 'BIANCO / MADINAH'; position: absolute; z-index: 2; inset-inline-start: 2rem; top: 7.2rem; writing-mode: vertical-rl; font: 9px var(--app-font-mono); letter-spacing: .28em; color: rgba(255,246,232,.64); }
+.quiet-hero::before { content: 'BIANCO / MADINAH'; position: absolute; z-index: 2; inset-inline-start: 2rem; top: 7.2rem; writing-mode: vertical-rl; font: 11px var(--app-font-mono); letter-spacing: .28em; color: rgba(255,246,232,.64); }
 .quiet-hero-frame { margin-block: 1.6rem; border-radius: 0 5.5rem 0 5.5rem; box-shadow: 18px 18px 0 rgba(31,6,4,.22); }
 .quiet-hero-frame::after { content: ''; position: absolute; z-index: -1; inset: 24px -18px -20px 18px; border: 1px solid rgba(242,180,109,.26); border-radius: 0 5.5rem 0 5.5rem; }
 .quiet-hero-headline { font-size: clamp(4rem, 12vw, 10rem); letter-spacing: -.055em; }
@@ -259,7 +266,7 @@ body { background: #110d0c; }
 .focus-ring:focus-visible { outline-offset: 5px; }
 
 @media (max-width: 767px) {
-  .quiet-hero::before { inset-inline-start: 1rem; top: 6.4rem; font-size: 8px; }
+  .quiet-hero::before { inset-inline-start: 1rem; top: 6.4rem; font-size: 10px; }
   .quiet-hero-frame { margin-block: .7rem; box-shadow: 9px 9px 0 rgba(31,6,4,.22); }
   .quiet-hero-frame::after { inset: 13px -9px -11px 9px; border-radius: 0 3.2rem 0 3.2rem; }
   .quiet-hero-headline { font-size: clamp(4rem, 19vw, 6rem); }
@@ -540,8 +547,29 @@ body { background: #110d0c; }
   .quiet-hero-description { max-width: 20rem; }
   .quiet-hero-frame > div:last-child {
     padding-inline: 1rem;
-    font-size: .56rem;
-    letter-spacing: .2em;
+    font-size: .8rem;
+    letter-spacing: .04em;
   }
 }
 
+/* Menu section. */
+#order .font-display { font-weight: 600; text-wrap: balance; }
+#order p { text-wrap: pretty; }
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.focus-ring-inset:focus-visible { outline: 2px solid currentColor; outline-offset: -3px; }
+.btn { display: inline-flex; min-height: 52px; align-items: center; justify-content: center; padding-inline: 1.75rem; font-weight: 600; }
+.btn-primary { background: var(--color-oxblood); color: var(--color-paper); }
+/* The hand from the printed menu, in whatever colour the background is set to. */
+.bianco-hand { mask: url('/bianco-hand.webp') center / contain no-repeat; -webkit-mask: url('/bianco-hand.webp') center / contain no-repeat; }
+.locale-ar #order { line-height: 1.7; }
+.locale-ar #order .font-display { line-height: 1.35; }
+@media (max-height: 500px) and (min-width: 768px) { .quiet-hero-headline { font-size: 2.25rem; } }
+/* 57vw is where the lit sign ends in the photo, so the heading never sits on it. */
+@media (max-width: 767px) and (orientation: portrait) { .quiet-hero-content { padding-top: max(8rem, calc(57vw + .75rem)); } }
+
+/* Offers: the hero's frame on Bianco's own maroon. */
+.offers-section { background: #530f0c; }
+.offers-frame { border: 1px solid rgba(242, 196, 134, .6); }
+.offers-frame::before { content: ''; position: absolute; inset: 9px; border: 1px solid rgba(242, 196, 134, .2); pointer-events: none; }
+.locale-ar .offers-section .font-display { line-height: 1.35; }
