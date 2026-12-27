@@ -53,6 +53,20 @@ app.use((req, res, next) => {
   if (String(req.headers["cf-visitor"]).includes('"scheme":"http"')) res.redirect(308, `https://${req.hostname}${req.originalUrl}`);
   else next();
 });
+// With ADMIN_HOST set, the admin lives only on its own address and the public site only forwards to it.
+const adminHost = process.env.ADMIN_HOST?.trim().toLowerCase();
+if (adminHost) {
+  app.use((req, res, next) => {
+    if (req.hostname.toLowerCase() === adminHost) {
+      res.setHeader("X-Robots-Tag", "noindex");
+      next();
+    } else if (/^\/admin\/?$/i.test(req.path)) {
+      res.redirect(302, `https://${adminHost}/`);
+    } else if (/^\/api\/admin(\/|$)/i.test(req.path)) {
+      res.status(404).json({ error: "Not found." });
+    } else next();
+  });
+}
 app.use(cors(corsOptions));
 app.post("/api/stripe/webhook", express.raw({ type: "application/json" }), async (req, res): Promise<void> => {
   const signature = req.headers["stripe-signature"];
