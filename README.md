@@ -32,6 +32,7 @@ Dockerfile             Production image (website + API in one container)
    | Name | Value | Required |
    | --- | --- | --- |
    | `DATABASE_URL` | the internal Postgres URL from step 1 | yes |
+   | `ADMIN_PASSWORD` | 12 characters or more; changing it signs everyone out | for `/admin` |
    | `VITE_STRIPE_PUBLISHABLE_KEY` | `pk_live_...` or `pk_test_...` (keep "available at build time" on) | for payments |
    | `STRIPE_SECRET_KEY` | `sk_live_...` or `sk_test_...` | for payments |
    | `STRIPE_WEBHOOK_SECRET` | `whsec_...` | for payments |
@@ -51,6 +52,9 @@ while the database is not connected. The cart and checkout do need the database.
 `https://YOUR_DOMAIN/api/stripe/webhook` with the events
 `payment_intent.succeeded` and `payment_intent.payment_failed`, then put its signing
 secret in `STRIPE_WEBHOOK_SECRET`.
+
+**Admin:** `https://YOUR_DOMAIN/admin` edits offers and the menu. Photos uploaded there are kept in the
+database, so database backups cover them.
 
 ### If something goes wrong
 
