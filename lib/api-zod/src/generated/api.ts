@@ -45,7 +45,8 @@ export const GetMenuResponse = zod.object({
   "imagePath": zod.string().nullable(),
   "featured": zod.boolean(),
   "sortOrder": zod.number().int(),
-  "available": zod.boolean()
+  "available": zod.boolean(),
+  "allergens": zod.array(zod.enum(['gluten', 'milk', 'egg', 'nuts', 'peanut', 'sesame', 'soy', 'fish', 'crustaceans', 'molluscs'])).nullable().describe('Null until the kitchen has checked the dish; empty when it has none of these')
 }))
 }))
 })
@@ -313,7 +314,8 @@ export const GetAdminMenuResponse = zod.object({
   "imagePath": zod.string().nullable(),
   "featured": zod.boolean(),
   "sortOrder": zod.number().int(),
-  "available": zod.boolean()
+  "available": zod.boolean(),
+  "allergens": zod.array(zod.enum(['gluten', 'milk', 'egg', 'nuts', 'peanut', 'sesame', 'soy', 'fish', 'crustaceans', 'molluscs'])).nullable().describe('Null until the kitchen has checked the dish; empty when it has none of these')
 }))
 }))
 })
@@ -348,7 +350,8 @@ export const CreateMenuItemBody = zod.object({
   "calories": zod.number().int().min(createMenuItemBodyCaloriesMin).max(createMenuItemBodyCaloriesMax).nullable(),
   "imagePath": zod.string().regex(createMenuItemBodyImagePathRegExp).nullable().describe('A photo uploaded in the admin, or one that ships with the site'),
   "featured": zod.boolean(),
-  "available": zod.boolean()
+  "available": zod.boolean(),
+  "allergens": zod.array(zod.enum(['gluten', 'milk', 'egg', 'nuts', 'peanut', 'sesame', 'soy', 'fish', 'crustaceans', 'molluscs'])).nullable().describe('Null until the kitchen has checked the dish; empty when it has none of these')
 })
 
 export const createMenuItemResponsePriceMin = 0;
@@ -369,7 +372,8 @@ export const CreateMenuItemResponse = zod.object({
   "imagePath": zod.string().nullable(),
   "featured": zod.boolean(),
   "sortOrder": zod.number().int(),
-  "available": zod.boolean()
+  "available": zod.boolean(),
+  "allergens": zod.array(zod.enum(['gluten', 'milk', 'egg', 'nuts', 'peanut', 'sesame', 'soy', 'fish', 'crustaceans', 'molluscs'])).nullable().describe('Null until the kitchen has checked the dish; empty when it has none of these')
 })
 
 
@@ -406,7 +410,8 @@ export const UpdateMenuItemBody = zod.object({
   "calories": zod.number().int().min(updateMenuItemBodyCaloriesMin).max(updateMenuItemBodyCaloriesMax).nullable(),
   "imagePath": zod.string().regex(updateMenuItemBodyImagePathRegExp).nullable().describe('A photo uploaded in the admin, or one that ships with the site'),
   "featured": zod.boolean(),
-  "available": zod.boolean()
+  "available": zod.boolean(),
+  "allergens": zod.array(zod.enum(['gluten', 'milk', 'egg', 'nuts', 'peanut', 'sesame', 'soy', 'fish', 'crustaceans', 'molluscs'])).nullable().describe('Null until the kitchen has checked the dish; empty when it has none of these')
 })
 
 export const updateMenuItemResponsePriceMin = 0;
@@ -427,7 +432,8 @@ export const UpdateMenuItemResponse = zod.object({
   "imagePath": zod.string().nullable(),
   "featured": zod.boolean(),
   "sortOrder": zod.number().int(),
-  "available": zod.boolean()
+  "available": zod.boolean(),
+  "allergens": zod.array(zod.enum(['gluten', 'milk', 'egg', 'nuts', 'peanut', 'sesame', 'soy', 'fish', 'crustaceans', 'molluscs'])).nullable().describe('Null until the kitchen has checked the dish; empty when it has none of these')
 })
 
 
@@ -463,7 +469,8 @@ export const GetCartResponse = zod.object({
   "imagePath": zod.string().nullable(),
   "featured": zod.boolean(),
   "sortOrder": zod.number().int(),
-  "available": zod.boolean()
+  "available": zod.boolean(),
+  "allergens": zod.array(zod.enum(['gluten', 'milk', 'egg', 'nuts', 'peanut', 'sesame', 'soy', 'fish', 'crustaceans', 'molluscs'])).nullable().describe('Null until the kitchen has checked the dish; empty when it has none of these')
 }),
   "quantity": zod.number().int().min(1).max(getCartResponseItemsItemQuantityMax)
 })),
@@ -518,7 +525,8 @@ export const PutCartResponse = zod.object({
   "imagePath": zod.string().nullable(),
   "featured": zod.boolean(),
   "sortOrder": zod.number().int(),
-  "available": zod.boolean()
+  "available": zod.boolean(),
+  "allergens": zod.array(zod.enum(['gluten', 'milk', 'egg', 'nuts', 'peanut', 'sesame', 'soy', 'fish', 'crustaceans', 'molluscs'])).nullable().describe('Null until the kitchen has checked the dish; empty when it has none of these')
 }),
   "quantity": zod.number().int().min(1).max(putCartResponseItemsItemQuantityMax)
 })),
