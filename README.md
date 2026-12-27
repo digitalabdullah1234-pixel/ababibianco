@@ -33,6 +33,7 @@ Dockerfile             Production image (website + API in one container)
    | --- | --- | --- |
    | `DATABASE_URL` | the internal Postgres URL from step 1 | yes |
    | `ADMIN_PASSWORD` | 12 characters or more; changing it signs everyone out | for `/admin` |
+   | `ADMIN_HOST` | `admin.example.com`: also add it under Domains and in DNS | no |
    | `VITE_STRIPE_PUBLISHABLE_KEY` | `pk_live_...` or `pk_test_...` (keep "available at build time" on) | for payments |
    | `STRIPE_SECRET_KEY` | `sk_live_...` or `sk_test_...` | for payments |
    | `STRIPE_WEBHOOK_SECRET` | `whsec_...` | for payments |
