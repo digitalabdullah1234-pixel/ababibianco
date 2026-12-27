@@ -9,6 +9,22 @@ export interface HealthStatus {
   status: string;
 }
 
+export type MenuItemAllergensItem = typeof MenuItemAllergensItem[keyof typeof MenuItemAllergensItem];
+
+
+export const MenuItemAllergensItem = {
+  gluten: 'gluten',
+  milk: 'milk',
+  egg: 'egg',
+  nuts: 'nuts',
+  peanut: 'peanut',
+  sesame: 'sesame',
+  soy: 'soy',
+  fish: 'fish',
+  crustaceans: 'crustaceans',
+  molluscs: 'molluscs',
+} as const;
+
 export interface MenuItem {
   id: string;
   categoryId: string;
@@ -28,6 +44,11 @@ export interface MenuItem {
   featured: boolean;
   sortOrder: number;
   available: boolean;
+  /**
+     * Null until the kitchen has checked the dish; empty when it has none of these
+     * @nullable
+     */
+  allergens: MenuItemAllergensItem[] | null;
 }
 
 export interface MenuCategory {
@@ -140,6 +161,22 @@ export interface AdminLoginInput {
   password: string;
 }
 
+export type MenuItemInputAllergensItem = typeof MenuItemInputAllergensItem[keyof typeof MenuItemInputAllergensItem];
+
+
+export const MenuItemInputAllergensItem = {
+  gluten: 'gluten',
+  milk: 'milk',
+  egg: 'egg',
+  nuts: 'nuts',
+  peanut: 'peanut',
+  sesame: 'sesame',
+  soy: 'soy',
+  fish: 'fish',
+  crustaceans: 'crustaceans',
+  molluscs: 'molluscs',
+} as const;
+
 export interface MenuItemInput {
   categoryId: string;
   /**
@@ -175,6 +212,11 @@ export interface MenuItemInput {
   imagePath: string | null;
   featured: boolean;
   available: boolean;
+  /**
+     * Null until the kitchen has checked the dish; empty when it has none of these
+     * @nullable
+     */
+  allergens: MenuItemInputAllergensItem[] | null;
 }
 
 export interface CartItemInput {
