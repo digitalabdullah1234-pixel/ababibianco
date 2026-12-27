@@ -1,4 +1,4 @@
-import { type FormEvent, type KeyboardEvent, type ReactNode, lazy, Suspense, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { type FormEvent, type KeyboardEvent, type ReactNode, lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { QueryClient, QueryClientProvider, useQueryClient } from '@tanstack/react-query';
 import { AnimatePresence, motion, MotionConfig, useMotionValueEvent, useScroll } from 'framer-motion';
 import { Elements, PaymentElement, useElements, useStripe } from '@stripe/react-stripe-js';
@@ -24,8 +24,10 @@ import {
 import { ErrorBoundary } from '@/components/error-boundary';
 import { Toaster } from '@/components/ui/toaster';
 import { TooltipProvider } from '@/components/ui/tooltip';
-import { allergens, itemAllergens, type Allergen } from '@/lib/allergens';
+import { AllergenIcon } from '@/components/allergen-icon';
+import { allergens, type Allergen } from '@/lib/allergens';
 import { trackEvent } from '@/lib/analytics';
+import { isAdminHost } from '@/lib/admin-host';
 import { isMenuCutoutImage, resolveMenuImage } from '@/lib/menu-images';
 import { formatDay, formatTime, whatsappMessage, whatsappNumber } from '@/lib/whatsapp';
 import {
@@ -259,27 +261,10 @@ function ApiMenuHighlights({
   );
 }
 
-const hatching = Array.from({ length: 28 }, (_, i) => `M${i * 1.75 - 24} 24L${i * 1.75} 0`).join('');
-
-function AllergenIcon({ name, className }: { name: Allergen; className: string }) {
-  const id = useId();
-  const { path, shade } = allergens[name];
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.1} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={className}>
-      <mask id={id} maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24" stroke="none">
-        <path d={shade} fill="#fff" />
-        <path d={shade} fill="#000" transform="translate(-3.2 -1.6)" />
-      </mask>
-      <path d={hatching} strokeWidth={0.6} mask={`url(#${id})`} />
-      <path d={path} />
-    </svg>
-  );
-}
-
 function AllergenIcons({ list, locale, large = false, inline = false }: { list: Allergen[]; locale: Locale; large?: boolean; inline?: boolean }) {
   return (
     <ul className={large ? 'grid grid-cols-5 gap-x-1 gap-y-5 md:grid-cols-10 lg:flex lg:gap-x-6' : inline ? 'flex flex-wrap gap-x-4 gap-y-1.5' : 'flex flex-wrap gap-x-3.5 gap-y-2.5'}>
-      {list.map((key) => (
+      {(Object.keys(allergens) as Allergen[]).filter((key) => list.includes(key)).map((key) => (
         <li key={key} className={`flex items-center gap-1.5 leading-tight ${large ? 'flex-col text-center text-[12px] md:text-sm' : inline ? 'text-sm' : 'flex-col text-center text-[12px] font-medium'}`}>
           <AllergenIcon name={key} className={large ? 'h-10 w-10' : inline ? 'h-6 w-6' : 'h-7 w-7'} />
           {allergens[key][locale]}
@@ -289,11 +274,11 @@ function AllergenIcons({ list, locale, large = false, inline = false }: { list: 
   );
 }
 
-function ItemAllergens({ itemId, locale, t, inline = false }: { itemId: string; locale: Locale; t: Translate; inline?: boolean }) {
-  const list = itemAllergens[itemId];
+function ItemAllergens({ item, locale, t, inline = false }: { item: MenuItem; locale: Locale; t: Translate; inline?: boolean }) {
+  const list = item.allergens;
   if (list && !list.length) return null;
   return (
-    <div data-testid={`allergens-${itemId}`} className={inline ? 'mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm' : 'mt-3 text-[13px]'}>
+    <div data-testid={`allergens-${item.id}`} className={inline ? 'mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm' : 'mt-3 text-[13px]'}>
       {list ? <><span className={inline ? '' : 'mb-2 block'}>{t('contains')}</span><AllergenIcons list={list} locale={locale} inline={inline} /></> : <span>{t('allergenAsk')}</span>}
     </div>
   );
@@ -304,7 +289,7 @@ function ApiMenuItem({ item, locale, t, onAdd, onDetails }: { item: MenuItem; lo
   return (
     <article data-testid={`card-menu-item-${item.id}`} className="grid grid-cols-[96px_minmax(0,1fr)] gap-4 border-b border-line py-6 sm:grid-cols-[136px_minmax(0,1fr)] sm:gap-6">
       <button type="button" onClick={() => onDetails(item)} data-testid={`button-menu-details-${item.id}`} aria-label={itemName(item, locale)} className="focus-ring aspect-square self-start overflow-hidden">
-        {image ? <img src={image} alt="" loading="lazy" className={`h-full w-full ${isMenuCutoutImage(image) ? 'object-contain' : 'object-cover'}`} /> : <span className="block h-full w-full bg-line" />}
+        {image ? <img src={image} alt="" loading="lazy" className={`h-full w-full ${isMenuCutoutImage(image) ? 'object-contain' : 'object-cover'}`} /> : <span className="block h-full w-full bg-line p-4"><span className="bianco-hand block h-full w-full bg-oxblood/70" /></span>}
       </button>
       <div className="flex flex-col">
         <div className="flex items-baseline justify-between gap-4">
@@ -313,7 +298,7 @@ function ApiMenuItem({ item, locale, t, onAdd, onDetails }: { item: MenuItem; lo
         </div>
         {itemDescription(item, locale) && <p className="mt-1.5 max-w-[60ch] text-[15px] leading-relaxed text-soft">{itemDescription(item, locale)}</p>}
         {item.calories !== null && <p className="mt-1 text-sm tabular-nums text-soft">{formatNumber(item.calories, locale)} {t('calories')}</p>}
-        <div className="text-soft"><ItemAllergens itemId={item.id} locale={locale} t={t} inline /></div>
+        <div className="text-soft"><ItemAllergens item={item} locale={locale} t={t} inline /></div>
         <div className="mt-auto pt-4">
           <button type="button" onClick={() => onAdd(item)} data-testid={`button-menu-add-${item.id}`} aria-label={`${t('addOrder')}: ${itemName(item, locale)}`} className="focus-ring inline-flex min-h-11 items-center gap-2 border border-oxblood/40 px-4 text-[15px] font-medium text-oxblood transition-colors hover:border-oxblood hover:bg-oxblood hover:text-paper active:bg-oxblood active:text-paper"><Plus size={16} strokeWidth={1.75} /> {t('addOrder')}</button>
         </div>
@@ -344,7 +329,7 @@ function ApiMenuDetailModal({ item, category, onClose, onAdd, locale, t }: { ite
       <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose} className="fixed inset-0 z-[80] flex items-center justify-center bg-[#080706]/80 p-4 backdrop-blur-sm" data-testid="modal-menu-backdrop">
         <motion.div ref={dialog} role="dialog" aria-modal="true" aria-label={itemName(item, locale)} onKeyDown={keepFocusInside} initial={{ opacity: 0, y: 22, scale: .98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 12, scale: .98 }} onClick={(event) => event.stopPropagation()} className="relative grid max-h-[90vh] w-full max-w-[860px] overflow-y-auto border border-white/[.14] bg-[#1a1816] md:grid-cols-[.9fr_1.1fr]" data-testid={`modal-menu-item-${item.id}`}>
           <div className={`relative min-h-[270px] md:min-h-[480px] ${isCutoutPhoto ? 'bg-[#f1e5d2]' : ''}`}>{image ? <img src={image} alt={itemName(item, locale)} className={`absolute inset-0 h-full w-full ${isCutoutPhoto ? 'object-contain p-8' : 'object-cover opacity-80'}`} /> : <div className="menu-image-empty absolute inset-0 p-6"><span className="font-mono-ui text-[13px] uppercase tracking-[.12em] text-[#765044]">Bianco / {locale === 'ar' ? 'من المطبخ' : 'from the kitchen'}</span><span className="mt-10 block max-w-[12rem] font-display text-5xl leading-[.85] text-[#491d17]">{itemName(item, locale)}</span></div>}{!isCutoutPhoto && <div className="absolute inset-0 bg-gradient-to-t from-[#171513] via-transparent to-transparent" />}</div>
-          <div className="flex flex-col justify-between p-6 md:p-10"><button type="button" onClick={onClose} aria-label={t('closeDetails')} data-testid="button-close-menu-modal" className="absolute end-4 top-4 z-10 rounded-full border border-white/30 bg-[#1a1816] p-3 text-[#f5eee2] transition hover:border-[#e8c78e] hover:text-[#e8c78e]"><X size={17} /></button><div><p className="font-mono-ui text-[13px] uppercase tracking-[.12em] text-[#e8c78e]">{category ? (locale === 'ar' ? category.titleAr : category.titleEn) : t('kitchen')}</p><h2 className="mt-5 max-w-[380px] font-display text-6xl leading-[.88] tracking-[-.03em] text-[#efe8dc]">{itemName(item, locale)}</h2><p className="mt-7 max-w-[390px] text-base leading-relaxed text-[#b8afa5]">{itemDescription(item, locale)}</p>{item.calories !== null && <p className="mt-4 font-mono-ui text-[13px] uppercase tracking-[.14em] text-[#9c8f84]">{item.calories} kcal</p>}<div className="text-[#efe0ca]"><ItemAllergens itemId={item.id} locale={locale} t={t} /></div></div><div className="mt-12"><p className="text-[1.9rem] font-bold leading-none text-[#e8c78e]">{formatPrice(item.price, locale)}</p><button type="button" onClick={() => { onAdd(item); onClose(); }} data-testid={`button-modal-menu-add-${item.id}`} className="mt-5 flex w-full items-center justify-between bg-[#e8c78e] px-5 py-4 text-[13px] font-semibold uppercase tracking-[.16em] text-[#171513] transition hover:bg-[#f0d7a9]"><span>{t('addOrder')}</span><Plus size={16} /></button></div></div>
+          <div className="flex flex-col justify-between p-6 md:p-10"><button type="button" onClick={onClose} aria-label={t('closeDetails')} data-testid="button-close-menu-modal" className="absolute end-4 top-4 z-10 rounded-full border border-white/30 bg-[#1a1816] p-3 text-[#f5eee2] transition hover:border-[#e8c78e] hover:text-[#e8c78e]"><X size={17} /></button><div><p className="font-mono-ui text-[13px] uppercase tracking-[.12em] text-[#e8c78e]">{category ? (locale === 'ar' ? category.titleAr : category.titleEn) : t('kitchen')}</p><h2 className="mt-5 max-w-[380px] font-display text-6xl leading-[.88] tracking-[-.03em] text-[#efe8dc]">{itemName(item, locale)}</h2><p className="mt-7 max-w-[390px] text-base leading-relaxed text-[#b8afa5]">{itemDescription(item, locale)}</p>{item.calories !== null && <p className="mt-4 font-mono-ui text-[13px] uppercase tracking-[.14em] text-[#9c8f84]">{item.calories} kcal</p>}<div className="text-[#efe0ca]"><ItemAllergens item={item} locale={locale} t={t} /></div></div><div className="mt-12"><p className="text-[1.9rem] font-bold leading-none text-[#e8c78e]">{formatPrice(item.price, locale)}</p><button type="button" onClick={() => { onAdd(item); onClose(); }} data-testid={`button-modal-menu-add-${item.id}`} className="mt-5 flex w-full items-center justify-between bg-[#e8c78e] px-5 py-4 text-[13px] font-semibold uppercase tracking-[.16em] text-[#171513] transition hover:bg-[#f0d7a9]"><span>{t('addOrder')}</span><Plus size={16} /></button></div></div>
         </motion.div>
       </motion.div>
     </AnimatePresence>
@@ -1216,13 +1201,15 @@ function OrderPage() {
 }
 
 function Router() {
+  const admin = <Suspense fallback={null}><AdminPage /></Suspense>;
+  if (isAdminHost) return <RoutedErrorBoundary>{admin}</RoutedErrorBoundary>;
   return (
     <RoutedErrorBoundary>
       <Switch>
         <Route path="/order" component={OrderPage} />
         <Route path="/" component={Home} />
         <Route path="/reserve" component={Home} />
-        <Route path="/admin"><Suspense fallback={null}><AdminPage /></Suspense></Route>
+        <Route path="/admin">{admin}</Route>
         <Route component={NotFound} />
       </Switch>
     </RoutedErrorBoundary>
