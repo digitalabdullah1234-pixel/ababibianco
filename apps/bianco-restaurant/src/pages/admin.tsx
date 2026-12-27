@@ -19,6 +19,7 @@ import {
   useUpdateMenuItem,
   useUpdateOffer,
 } from '@workspace/api-client-react';
+import { AllergenIcon } from '@/components/allergen-icon';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -36,6 +37,8 @@ import { Switch } from '@/components/ui/switch';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
+import { siteUrl } from '@/lib/admin-host';
+import { allergens, type Allergen } from '@/lib/allergens';
 import { resolveMenuImage } from '@/lib/menu-images';
 import { formatDay } from '@/lib/whatsapp';
 
@@ -250,6 +253,28 @@ function OffersTab() {
   );
 }
 
+function AllergenField({ value, onChange }: { value: Allergen[] | null; onChange: (value: Allergen[] | null) => void }) {
+  const toggle = (key: Allergen) => {
+    const next = value?.includes(key) ? value.filter((other) => other !== key) : [...(value ?? []), key];
+    onChange(next.length ? next : null);
+  };
+  const none = value?.length === 0;
+  return (
+    <fieldset>
+      <legend className="text-[15px] font-medium">Allergens</legend>
+      <p className="mt-1 text-sm text-muted-foreground">Choose everything the recipe contains. Ask the chef if you are not sure.</p>
+      <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
+        {(Object.keys(allergens) as Allergen[]).map((key) => {
+          const chosen = Boolean(value?.includes(key));
+          return <button type="button" key={key} aria-pressed={chosen} onClick={() => toggle(key)} data-testid={`button-allergen-${key}`} className={`flex min-h-12 items-center gap-2.5 border px-3 text-left text-[15px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${chosen ? 'border-[#530f0c] bg-[#530f0c] text-[#fff2df]' : 'border-input bg-card hover:border-[#530f0c]'}`}><AllergenIcon name={key} className="h-7 w-7 shrink-0" />{allergens[key].en}</button>;
+        })}
+      </div>
+      <label className="mt-3 flex min-h-11 items-center gap-3 text-[15px]"><input type="checkbox" checked={none} onChange={() => onChange(none ? null : [])} data-testid="checkbox-no-allergens" className="h-5 w-5 accent-[#530f0c]" />The chef confirmed it has none of these</label>
+      <p role="status" className="mt-1 text-sm text-muted-foreground">{value === null ? 'Customers will see: “Ask our team about allergens”.' : none ? 'Customers will see no allergen line on this dish.' : `Customers will see: Contains ${(Object.keys(allergens) as Allergen[]).filter((key) => value.includes(key)).map((key) => allergens[key].en).join(', ')}.`}</p>
+    </fieldset>
+  );
+}
+
 const itemInput = ({ id: _id, sortOrder: _sortOrder, ...data }: MenuItem) => data;
 
 function DishForm({ item, categories, onClose }: { item: MenuItem | null; categories: MenuCategory[]; onClose: () => void }) {
@@ -257,17 +282,18 @@ function DishForm({ item, categories, onClose }: { item: MenuItem | null; catego
   const update = useUpdateMenuItem();
   const save = useSave();
   const [imagePath, setImagePath] = useState(item?.imagePath ?? null);
+  const [contains, setContains] = useState<Allergen[] | null>(item?.allergens ?? null);
   const [uploading, setUploading] = useState(false);
   const submit = (form: FormData) => {
     const data = {
       categoryId: text(form, 'categoryId'), nameEn: text(form, 'nameEn'), nameAr: text(form, 'nameAr'), descriptionEn: text(form, 'descriptionEn'), descriptionAr: text(form, 'descriptionAr'),
-      price: Number(text(form, 'price')), calories: wholeNumber(form, 'calories'), imagePath, featured: form.has('featured'), available: form.has('available'),
+      price: Number(text(form, 'price')), calories: wholeNumber(form, 'calories'), imagePath, featured: form.has('featured'), available: form.has('available'), allergens: contains,
     };
     if (item) update.mutate({ itemId: item.id, data }, save('Dish saved', onClose));
     else create.mutate({ data }, save('Dish added', onClose));
   };
   return (
-    <EditSheet title={item ? 'Edit dish' : 'New dish'} description={item ? 'If the recipe changed, tell your developer: the allergen icons are not edited here.' : 'A new dish shows “Ask our team about allergens” until its icons are set by your developer.'} pending={create.isPending || update.isPending || uploading} onClose={onClose} onSubmit={submit}>
+    <EditSheet title={item ? 'Edit dish' : 'New dish'} description="Customers see it on the menu as soon as you save." pending={create.isPending || update.isPending || uploading} onClose={onClose} onSubmit={submit}>
       <PhotoField path={imagePath} onChange={setImagePath} onBusy={setUploading} />
       <Field label="Name in English"><Input name="nameEn" className={control} maxLength={120} required defaultValue={item?.nameEn} /></Field>
       <Field label="Name in Arabic"><Input name="nameAr" className={control} maxLength={120} required dir="rtl" defaultValue={item?.nameAr} /></Field>
@@ -278,6 +304,7 @@ function DishForm({ item, categories, onClose }: { item: MenuItem | null; catego
       <Field label="Section"><select name="categoryId" defaultValue={item?.categoryId ?? categories[0]?.id} className="h-11 w-full rounded-md border border-input bg-card px-3 text-base">{categories.map((category) => <option key={category.id} value={category.id}>{category.titleEn}</option>)}</select></Field>
       <Field label="Description in English"><Textarea name="descriptionEn" className="min-h-24 bg-card text-base md:text-base" maxLength={600} defaultValue={item?.descriptionEn} /></Field>
       <Field label="Description in Arabic"><Textarea name="descriptionAr" className="min-h-24 bg-card text-base md:text-base" maxLength={600} dir="rtl" defaultValue={item?.descriptionAr} /></Field>
+      <AllergenField value={contains} onChange={setContains} />
       <div>
         <SwitchRow label="On the menu" hint="Turn off when the dish is sold out or removed." name="available" defaultChecked={item?.available ?? true} />
         <SwitchRow label="Featured" hint="Can appear in the moving gallery at the top, which shows the first six." name="featured" defaultChecked={item?.featured ?? false} />
@@ -371,7 +398,7 @@ export default function AdminPage() {
         <div className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-4 px-5">
           <img src="/bianco-logo-transparent.png" alt="Bianco" className="h-9 w-auto brightness-0 invert" />
           <div className="flex items-center gap-1">
-            <a href="/" target="_blank" rel="noreferrer" className="flex min-h-11 items-center gap-1.5 px-3 text-[15px] hover:underline">View site <ArrowUpRight size={16} aria-hidden="true" /></a>
+            <a href={siteUrl} target="_blank" rel="noreferrer" className="flex min-h-11 items-center gap-1.5 px-3 text-[15px] hover:underline">View site <ArrowUpRight size={16} aria-hidden="true" /></a>
             <button type="button" onClick={() => logout.mutate(undefined, { onSuccess: () => queryClient.removeQueries(), onSettled: () => void session.refetch() })} data-testid="button-admin-logout" className="flex min-h-11 items-center gap-1.5 px-3 text-[15px] hover:underline"><LogOut size={16} aria-hidden="true" /> Sign out</button>
           </div>
         </div>
