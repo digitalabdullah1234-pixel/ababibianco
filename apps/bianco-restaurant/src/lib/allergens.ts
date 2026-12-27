@@ -1,4 +1,6 @@
-export type Allergen = 'gluten' | 'milk' | 'egg' | 'nuts' | 'peanut' | 'sesame' | 'soy' | 'fish' | 'crustaceans' | 'molluscs';
+import { MenuItemAllergensItem as Allergen } from '@workspace/api-client-react';
+
+export type { Allergen };
 
 // Line icons on a 24px grid, from Nodo Icons and IconOven (both MIT); sesame drawn to match.
 // `shade` is the outline that carries the engraved hatching.
@@ -13,38 +15,4 @@ export const allergens: Record<Allergen, { en: string; ar: string; path: string;
   fish: { en: 'Fish', ar: 'سمك', path: 'M21 12c-1.5 3.5-4.75 5.5-8.5 5.5-3 0-5.25-1.5-6.75-3.5L3 16.5v-9L5.75 10c1.5-2 3.75-3.5 6.75-3.5 3.75 0 7 2 8.5 5.5M15.75 11a.75 .75 0 1 0 1.5 0a.75 .75 0 1 0 -1.5 0M10.5 9.5a5 5 0 0 1 0 5', shade: 'M21 12c-1.5 3.5-4.75 5.5-8.5 5.5-3 0-5.25-1.5-6.75-3.5L3 16.5v-9L5.75 10c1.5-2 3.75-3.5 6.75-3.5 3.75 0 7 2 8.5 5.5' },
   crustaceans: { en: 'Crustaceans', ar: 'قشريات', path: 'M9.02 4.88c-1.92.49-3.6 1.66-4.69 3.2a7.85 7.85 0 0 0-1.43 5.17c.15 1.77.94 3.42 2.12 4.6 1.19 1.17 2.76 1.88 4.32 2s3.1-.33 4.29-1.19l3.84-.34-3.2-1.04.7-3.29-2.22 3.16c-.93.46-2 .58-2.97.36a4.26 4.26 0 0 1-2.42-1.57c-.57-.76-.85-1.71-.81-2.62.05-.91.42-1.78 1.01-2.42s1.39-1.05 2.22-1.16c.82-.11 1.65.09 2.32.51 2.4.35 5.65 0 7.15-2C19.5 5.75 17 3.5 13.5 3.5c-2 0-3.25 1-4.48 1.38M7.2 11.35L3.63 9.28M6.62 14.29L3.32 15.17M8.39 16.91L7.04 19.25M13.75 10.37L13 11.87M16.75 9.93L16 11.43M19.25 8.25c1.25-1.25 2-2.75 1.5-5m-1.5 5c1.5.75 2 2.25 1.75 4M15 6.75a.75 .75 0 1 0 1.5 0a.75 .75 0 1 0 -1.5 0', shade: 'M9.02 4.88c-1.92.49-3.6 1.66-4.69 3.2a7.85 7.85 0 0 0-1.43 5.17c.15 1.77.94 3.42 2.12 4.6 1.19 1.17 2.76 1.88 4.32 2s3.1-.33 4.29-1.19l3.84-.34-3.2-1.04.7-3.29-2.22 3.16c-.93.46-2 .58-2.97.36a4.26 4.26 0 0 1-2.42-1.57c-.57-.76-.85-1.71-.81-2.62.05-.91.42-1.78 1.01-2.42s1.39-1.05 2.22-1.16c.82-.11 1.65.09 2.32.51 2.4.35 5.65 0 7.15-2C19.5 5.75 17 3.5 13.5 3.5c-2 0-3.25 1-4.48 1.38' },
   molluscs: { en: 'Molluscs', ar: 'رخويات', path: 'M3.5 12h17a4 4 0 0 1-2.5 4.5 4 4 0 0 1-6 2 4 4 0 0 1-6-2A4 4 0 0 1 3.5 12m5 0L3.75 8.75a4 4 0 0 1 5-3.75 4 4 0 0 1 6.5 0 4 4 0 0 1 5 3.75L15.5 12M10 10a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M8.75 5L10.25 9.25M15.25 5L13.75 9.25', shade: 'M3.5 12h17a4 4 0 0 1-2.5 4.5 4 4 0 0 1-6 2 4 4 0 0 1-6-2A4 4 0 0 1 3.5 12m5 0L3.75 8.75a4 4 0 0 1 5-3.75 4 4 0 0 1 6.5 0 4 4 0 0 1 5 3.75L15.5 12' },
-};
-
-// By menu item id. Drafted from the printed menu: the kitchen must confirm every line.
-// An item that is not listed shows "ask our team"; [] means it has none of the above.
-export const itemAllergens: Record<string, Allergen[]> = {
-  'arancini': ['gluten', 'milk', 'egg'],
-  'chili-shrimp': ['crustaceans'],
-  'mushroom-soup': ['milk'],
-  'pumpkin-soup': ['milk'],
-  'burrata-salad': ['milk'],
-  'portobello-shrimp-salad': ['crustaceans'],
-  'margherita-pizza': ['gluten', 'milk'],
-  'diavola-pizza': ['gluten', 'milk'],
-  'beef-bianco-pizza': ['gluten', 'milk', 'nuts'],
-  'chicken-polo-pizza': ['gluten', 'milk'],
-  'truffle-pizza': ['gluten', 'milk'],
-  'pesto-pizza': ['gluten', 'milk', 'nuts'],
-  'seafood-spaghetti': ['gluten', 'fish', 'crustaceans', 'molluscs'],
-  'penne-rose': ['gluten', 'milk'],
-  'rigatoni-pesto': ['gluten', 'milk', 'nuts'],
-  'funghi-risotto': ['milk'],
-  'truffle-fettuccine': ['gluten', 'milk', 'egg'],
-  'beef-bianco': ['milk'],
-  'grilled-salmon': ['fish', 'milk'],
-  'chicken-pesto-roulade': ['milk', 'nuts'],
-  'tiramisu': ['gluten', 'milk', 'egg'],
-  'flat-white': ['milk'],
-  'orange-juice': [],
-  'coffee-americano': [],
-  'iced-americano': [],
-  'soft-drinks': [],
-  'water': [],
-  'mineral-water': [],
-  'carbonated-water': [],
 };
