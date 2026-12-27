@@ -48,6 +48,11 @@ app.use(
     },
   }),
 );
+// Cloudflare says how the visitor connected. Plain HTTP would expose the admin password.
+app.use((req, res, next) => {
+  if (String(req.headers["cf-visitor"]).includes('"scheme":"http"')) res.redirect(308, `https://${req.hostname}${req.originalUrl}`);
+  else next();
+});
 app.use(cors(corsOptions));
 app.post("/api/stripe/webhook", express.raw({ type: "application/json" }), async (req, res): Promise<void> => {
   const signature = req.headers["stripe-signature"];
