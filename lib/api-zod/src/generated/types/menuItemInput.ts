@@ -5,6 +5,7 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+import type { MenuItemInputAllergensItem } from './menuItemInputAllergensItem';
 
 export interface MenuItemInput {
   categoryId: string;
@@ -41,4 +42,9 @@ export interface MenuItemInput {
   imagePath: string | null;
   featured: boolean;
   available: boolean;
+  /**
+     * Null until the kitchen has checked the dish; empty when it has none of these
+     * @nullable
+     */
+  allergens: MenuItemInputAllergensItem[] | null;
 }

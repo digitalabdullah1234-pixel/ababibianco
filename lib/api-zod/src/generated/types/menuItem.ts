@@ -5,6 +5,7 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+import type { MenuItemAllergensItem } from './menuItemAllergensItem';
 
 export interface MenuItem {
   id: string;
@@ -25,4 +26,9 @@ export interface MenuItem {
   featured: boolean;
   sortOrder: number;
   available: boolean;
+  /**
+     * Null until the kitchen has checked the dish; empty when it has none of these
+     * @nullable
+     */
+  allergens: MenuItemAllergensItem[] | null;
 }
