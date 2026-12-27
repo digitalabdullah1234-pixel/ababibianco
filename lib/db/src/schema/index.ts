@@ -19,4 +19,5 @@
 
 export * from "./cart";
 export * from "./menu";
+export * from "./offers";
 export * from "./orders";
