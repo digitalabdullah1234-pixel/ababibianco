@@ -385,6 +385,7 @@ components:
         - featured
         - sortOrder
         - available
+        - allergens
       properties:
         id:
           type: string
@@ -412,6 +413,12 @@ components:
           type: integer
         available:
           type: boolean
+        allergens:
+          description: Null until the kitchen has checked the dish; empty when it has none of these
+          type: [array, "null"]
+          items:
+            type: string
+            enum: [gluten, milk, egg, nuts, peanut, sesame, soy, fish, crustaceans, molluscs]
     OfferInput:
       type: object
       required: [titleEn, titleAr, detailsEn, detailsAr, price, imagePath, startsOn, endsOn, active]
@@ -509,7 +516,7 @@ components:
           maxLength: 200
     MenuItemInput:
       type: object
-      required: [categoryId, nameEn, nameAr, descriptionEn, descriptionAr, price, calories, imagePath, featured, available]
+      required: [categoryId, nameEn, nameAr, descriptionEn, descriptionAr, price, calories, imagePath, featured, available, allergens]
       properties:
         categoryId:
           type: string
@@ -543,6 +550,12 @@ components:
           type: boolean
         available:
           type: boolean
+        allergens:
+          description: Null until the kitchen has checked the dish; empty when it has none of these
+          type: [array, "null"]
+          items:
+            type: string
+            enum: [gluten, milk, egg, nuts, peanut, sesame, soy, fish, crustaceans, molluscs]
     CartUpdateRequest:
       type: object
       required: [items]
