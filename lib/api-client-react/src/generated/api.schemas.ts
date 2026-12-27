@@ -42,6 +42,141 @@ export interface MenuResponse {
   categories: MenuCategory[];
 }
 
+export interface OfferInput {
+  /**
+     * @minLength 1
+     * @maxLength 120
+     */
+  titleEn: string;
+  /**
+     * @minLength 1
+     * @maxLength 120
+     */
+  titleAr: string;
+  /** @maxLength 600 */
+  detailsEn: string;
+  /** @maxLength 600 */
+  detailsAr: string;
+  /**
+     * @minimum 1
+     * @maximum 100000
+     * @nullable
+     */
+  price: number | null;
+  /**
+     * A photo uploaded in the admin, or one that ships with the site
+     * @nullable
+     * @pattern ^(api/images/[0-9a-f-]{36}|menu-dishes/[A-Za-z0-9_.-]+)$
+     */
+  imagePath: string | null;
+  /**
+     * @nullable
+     * @pattern ^\d{4}-\d{2}-\d{2}$
+     */
+  startsOn: string | null;
+  /**
+     * @nullable
+     * @pattern ^\d{4}-\d{2}-\d{2}$
+     */
+  endsOn: string | null;
+  active: boolean;
+}
+
+export interface Offer {
+  id: string;
+  /**
+     * @minLength 1
+     * @maxLength 120
+     */
+  titleEn: string;
+  /**
+     * @minLength 1
+     * @maxLength 120
+     */
+  titleAr: string;
+  /** @maxLength 600 */
+  detailsEn: string;
+  /** @maxLength 600 */
+  detailsAr: string;
+  /**
+     * @minimum 1
+     * @maximum 100000
+     * @nullable
+     */
+  price: number | null;
+  /**
+     * A photo uploaded in the admin, or one that ships with the site
+     * @nullable
+     * @pattern ^(api/images/[0-9a-f-]{36}|menu-dishes/[A-Za-z0-9_.-]+)$
+     */
+  imagePath: string | null;
+  /**
+     * @nullable
+     * @pattern ^\d{4}-\d{2}-\d{2}$
+     */
+  startsOn: string | null;
+  /**
+     * @nullable
+     * @pattern ^\d{4}-\d{2}-\d{2}$
+     */
+  endsOn: string | null;
+  active: boolean;
+}
+
+export interface OfferList {
+  offers: Offer[];
+}
+
+export interface AdminSession {
+  signedIn: boolean;
+  configured: boolean;
+}
+
+export interface AdminLoginInput {
+  /**
+     * @minLength 1
+     * @maxLength 200
+     */
+  password: string;
+}
+
+export interface MenuItemInput {
+  categoryId: string;
+  /**
+     * @minLength 1
+     * @maxLength 120
+     */
+  nameEn: string;
+  /**
+     * @minLength 1
+     * @maxLength 120
+     */
+  nameAr: string;
+  /** @maxLength 600 */
+  descriptionEn: string;
+  /** @maxLength 600 */
+  descriptionAr: string;
+  /**
+     * @minimum 1
+     * @maximum 100000
+     */
+  price: number;
+  /**
+     * @minimum 0
+     * @maximum 20000
+     * @nullable
+     */
+  calories: number | null;
+  /**
+     * A photo uploaded in the admin, or one that ships with the site
+     * @nullable
+     * @pattern ^(api/images/[0-9a-f-]{36}|menu-dishes/[A-Za-z0-9_.-]+)$
+     */
+  imagePath: string | null;
+  featured: boolean;
+  available: boolean;
+}
+
 export interface CartItemInput {
   itemId: string;
   /**
