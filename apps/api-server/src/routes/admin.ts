@@ -35,7 +35,8 @@ const isSignedIn = (req: Request) => {
 const cookieOptions = (req: Request) => ({
   httpOnly: true,
   sameSite: "strict" as const,
-  secure: req.secure || req.headers["x-forwarded-proto"] === "https",
+  // Not read from proxy headers: Cloudflare reaches this server over plain HTTP.
+  secure: req.hostname !== "localhost" && req.hostname !== "127.0.0.1",
   path: "/api/admin",
 });
 
