@@ -15,6 +15,13 @@
       "when": 1797435365245,
       "tag": "0001_menu_photos",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798297325012,
+      "tag": "0002_offers_admin",
+      "breakpoints": true
     }
   ]
 }
